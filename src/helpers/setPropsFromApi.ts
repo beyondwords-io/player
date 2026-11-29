@@ -79,6 +79,11 @@ const appendContinuousPlaybackContentFromApi = async (player) => {
   set(player, "playlistStyle", "hide");
 };
 
+// The latest request per player. Identifiers can change while a lookup is in
+// flight (a single-page app moving on), and the response for the old ones
+// must not overwrite the new.
+const latestRequests = new WeakMap<object, object>();
+
 const setPropsFromApi = async (player) => {
   if (!player.playerApiUrl || !player.projectId) { return; }
 
@@ -90,7 +95,12 @@ const setPropsFromApi = async (player) => {
     return;
   }
 
+  const request = {};
+  latestRequests.set(player, request);
+  const superseded = () => latestRequests.get(player) !== request;
+
   const accessToken = await getAccessToken(player);
+  if (superseded()) { return; }
   const client = new PlayerApiClient({
     playerApiUrl: player.playerApiUrl,
     accessToken: accessToken,
@@ -107,13 +117,19 @@ const setPropsFromApi = async (player) => {
     continuousPlaybackMode: player.continuousPlaybackMode,
     wordHighlightsEnabled: player.wordHighlightsEnabled,
   });
-  const data = await fetchData(client, identifiers).catch(() => {});
+  let lookupStatus;
+  const data = await fetchData(client, identifiers).catch((error) => { lookupStatus = error?.status; });
+  if (superseded()) { return; }
 
   // Nothing matched. An embed that wants the agent anyway asks for the
-  // project on its own, unless the response it has already carries it.
-  const projectData = !hasContent(data) && wantsAgentWithoutContent(player)
+  // project on its own, unless the response it has already carries it. Only
+  // an answer that found nothing counts: an API that could not be reached is
+  // no reason to put the agent where an article may be.
+  const nothingMatched = data !== undefined || lookupStatus === 404;
+  const projectData = !hasContent(data) && nothingMatched && wantsAgentWithoutContent(player)
     ? (data?.settings ? data : await client.byProject().catch(() => {}))
     : undefined;
+  if (superseded()) { return; }
 
   // Kept for tooling (see the control panel): the response verbatim, the URL it
   // came from, and every value the API tried to set. Also set when no content
@@ -138,6 +154,11 @@ const setPropsFromApi = async (player) => {
   // If player.backgroundColor is changed again later and a new API request is made, this
   // change will only persist if it was initially overridden in the script tag.
   setProps(player, data);
+
+  // Cleared only once the content is in place, so the interface never sees a
+  // moment with neither content nor the agent to show (see
+  // handleAgentWithoutContent).
+  player.showingAgentWithoutContent = false;
   handleContent(player);
 };
 
@@ -158,10 +179,17 @@ const wantsAgentWithoutContent = (player) => (
 const agentServedWithoutContent = (player, data) => {
   if (!data?.settings || !data.conversational_agent?.elevenlabs_agent_id) { return false; }
 
-  const playerStyle = player.initialProps?.playerStyle ?? data.settings.player_style;
-  const embedMode = player.initialProps?.embedMode ?? data.settings.embed_mode;
+  // Read the embed's overrides the way set() applies them: any defined value
+  // wins, null included. An embed can turn the agent off, but not on.
+  const resolved = (key, apiValue) => (
+    typeof player.initialProps?.[key] !== "undefined" ? player.initialProps[key] : apiValue
+  );
 
-  return playerStyle === "default" && !!embedMode && embedMode !== "audio";
+  const agentId = resolved("agentId", data.conversational_agent.elevenlabs_agent_id);
+  const playerStyle = resolved("playerStyle", data.settings.player_style);
+  const embedMode = resolved("embedMode", data.settings.embed_mode);
+
+  return !!agentId && playerStyle === "default" && !!embedMode && embedMode !== "audio";
 };
 
 const identifiersArray = (player) => {
@@ -212,9 +240,14 @@ const handleNoContent = (player) => {
 // content, and none of the adverts or intros that go with content. The event
 // is not NoContentAvailable, so an embed that hides itself on that event does
 // not hide the agent it asked for.
+//
+// The flag goes up before the content goes: every assignment re-renders, and
+// a moment with no content and no flag would unmount the interface mid-update.
+// Svelte then brings the half-removed one back with stale props and a stuck
+// outro that swallows every click.
 const handleAgentWithoutContent = (player, data) => {
-  setProps(player, { ...data, content: [], ads: [], settings: { ...data.settings, intros_outros: [] } });
   player.showingAgentWithoutContent = true;
+  setProps(player, { ...data, content: [], ads: [], settings: { ...data.settings, intros_outros: [] } });
 
   player.onEvent?.(newEvent({
     type: "AgentAvailableWithoutContent",
@@ -238,7 +271,6 @@ const setProps = (player, data) => {
   const themeColors = selectedTheme === "dark" ? apiPalettes.darkTheme : apiPalettes.lightTheme;
   const videoColors = apiPalettes.videoTheme;
 
-  player.showingAgentWithoutContent = false;
   resetSomeProps(player);
   setContentProp(player, data);
   setAdvertsProp(player, data);

@@ -548,7 +548,8 @@ describe("setPropsFromApi", () => {
       access_tier: { slug: "anonymous", player_agent: { questions_limit: 3, seconds_limit: 120, cta_text: "Subscribe", cta_url: "https://example.com/subscribe" } },
     };
 
-    const notFound = () => Promise.reject(new Error("404"));
+    const notFound = () => Promise.reject(Object.assign(new Error("Failed to fetch"), { status: 404 }));
+    const unreachable = () => Promise.reject(Object.assign(new Error("Failed to fetch"), { status: undefined }));
 
     const mockPlayer = (initialProps = {}, props = {}) => {
       const events = [];
@@ -680,6 +681,62 @@ describe("setPropsFromApi", () => {
       expect(requestedPaths()).toHaveLength(1);
       expect(requestedPaths()[0]).toMatch(/^by_identifiers\/%5B%7B/);
       expect(player.events).toEqual(["AgentAvailableWithoutContent"]);
+    });
+
+    it("only falls back when the lookup found nothing, not when it failed", async () => {
+      for (const failure of [unreachable, () => Promise.reject(Object.assign(new Error("Failed to fetch"), { status: 503 }))]) {
+        mocks.fetchJson.mockReset();
+        mocks.fetchJson.mockImplementationOnce(failure).mockResolvedValueOnce(project);
+
+        const player = mockPlayer({}, { showAgentWithoutContent: true });
+        await setPropsFromApi(player);
+
+        expect(requestedPaths()).toHaveLength(1);
+        expect(player.events).toEqual(["NoContentAvailable"]);
+      }
+    });
+
+    it("lets the embed switch the agent off, but not on", async () => {
+      mocks.fetchJson.mockImplementationOnce(notFound).mockResolvedValueOnce(project);
+
+      const player = mockPlayer({ agentId: null }, { showAgentWithoutContent: true });
+      await setPropsFromApi(player);
+
+      expect(player.events).toEqual(["NoContentAvailable"]);
+    });
+
+    it("asks for the project without the import headers the lookup sent", async () => {
+      mocks.fetchJson.mockImplementationOnce(notFound).mockResolvedValueOnce(project);
+
+      const player = mockPlayer({}, { showAgentWithoutContent: true, clientSideEnabled: true });
+      await setPropsFromApi(player);
+
+      const [[, lookup], [, projectRequest]] = mocks.fetchJson.mock.calls;
+      expect(lookup.headers).toMatchObject({ "X-Import": true });
+      expect(projectRequest.headers).toEqual({});
+    });
+
+    it("drops a response for identifiers that have since changed", async () => {
+      let answerProject;
+      mocks.fetchJson
+        .mockImplementationOnce(notFound)
+        .mockImplementationOnce(() => new Promise((resolve) => { answerProject = () => resolve(project); }))
+        .mockResolvedValueOnce({ ...project, content: [{ id: "c1", title: "An article", audio: [], video: [], segments: [] }] });
+
+      // The home page's lookup is still waiting on the project when the
+      // reader moves on to an article, whose single lookup lands first.
+      const player = mockPlayer({}, { showAgentWithoutContent: true });
+      const home = setPropsFromApi(player);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      player.sourceUrl = "https://publisher.example/an-article";
+      await setPropsFromApi(player);
+      answerProject();
+      await home;
+
+      expect(player.events).toEqual(["ContentAvailable"]);
+      expect(player.content.map(({ id }) => id)).toEqual(["c1"]);
+      expect(player.showingAgentWithoutContent).not.toEqual(true);
     });
 
     it("falls back to nothing when the project cannot be fetched", async () => {

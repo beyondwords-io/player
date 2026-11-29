@@ -521,7 +521,7 @@ test("default player agent without content behaviour", async ({ page }) => {
     playlist: null,
     ads: [],
     continuous_playback_content_id: null,
-    // The settings production serves with every response (project 54178's).
+    // The settings keys production serves with every response.
     settings: {
       theme: "light", player_style: "default", embed_mode: "audio-agent", widget_embed_mode: "auto", widget_style: "none",
       variants: ["article"], intros_outros: [], radius: 8, title_enabled: false, logo_icon_enabled: true, skip_button_style: "auto",
@@ -607,6 +607,85 @@ test("default player agent without content behaviour", async ({ page }) => {
   project = { ...project, settings: { ...project.settings, embed_mode: "audio" } };
   expect(await mount({ showAgentWithoutContent: true })).toEqual(["NoContentAvailable"]);
   expect(await page.locator(".default-player").count()).toEqual(0);
+});
+
+// A single-page app keeps one player and changes its identifiers. Moving into,
+// out of, or within the content-less state must re-render the interface for
+// the new state, and leave it usable: no stale copy, no dead clicks.
+test("default player agent without content across page changes", async ({ page }) => {
+  await stubAuthService(page);
+
+  const project = {
+    language: "en",
+    content: [],
+    playlist: null,
+    ads: [],
+    continuous_playback_content_id: null,
+    settings: {
+      theme: "light", player_style: "default", embed_mode: "audio-agent", widget_embed_mode: "auto", widget_style: "none",
+      variants: ["article"], intros_outros: [], radius: 8, title_enabled: false, logo_icon_enabled: true, skip_button_style: "auto",
+      analytics_enabled: false, agent_voice_enabled: true, agent_shortcuts: [], agent_placeholder: null,
+    },
+    video_settings: { logo_image_position: "top-right" },
+    conversational_agent: { elevenlabs_agent_id: "agent_kit", name: null },
+    access_tier: { slug: "anonymous", player_agent: { questions_limit: null, seconds_limit: null } },
+  };
+  const article = {
+    ...project,
+    content: [{ id: "7f1c2a9e-3b4d-4e5f-8a6b-1c2d3e4f5a6b", title: "An article", audio: [{ id: 1, url: "https://example.com/a.mp3", content_type: "audio/mpeg", duration: 60000 }], video: [], segments: [] }],
+  };
+
+  await page.route("https://api.beyondwords.io/v1/projects/54178/player/**", async (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname.replace("/v1/projects/54178/player/", ""));
+    const body = path === "by_identifiers/[]" ? project : path.includes("an-article") ? article : null;
+
+    await route.fulfill({ status: body ? 200 : 404, contentType: "application/json", body: JSON.stringify(body || {}) });
+  });
+
+  await page.goto("http://localhost:8000");
+  await waitForStylesToLoad(page);
+
+  const state = async () => await page.evaluate(() => {
+    const player = document.querySelector(".default-player");
+    if (!player) { return "nothing"; }
+
+    const input = player.querySelector(".composer input");
+    return {
+      prompt: player.querySelector(".agent-prompt")?.textContent || null,
+      bar: !!player.querySelector(".bar"),
+      leaving: player.classList.contains("leaving"),
+      clickable: getComputedStyle(input || player).pointerEvents !== "none",
+    };
+  });
+
+  const set = async (props) => {
+    await page.evaluate((props) => Object.assign(BeyondWords.Player.instances()[0], props), props);
+    await page.waitForTimeout(600);
+  };
+
+  const onArticle = { prompt: null, bar: true, leaving: false, clickable: true };
+  const onHome = { prompt: "Ask about anything we've covered", bar: false, leaving: false, clickable: true };
+
+  await page.evaluate(() => {
+    BeyondWords.Player.destroyAll();
+    new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, sourceUrl: "https://publisher.example/an-article", showAgentWithoutContent: true });
+  });
+  await page.waitForTimeout(600);
+  expect(await state(), "an article").toEqual(onArticle);
+
+  await set({ sourceUrl: "https://publisher.example/" });
+  expect(await state(), "article to home").toEqual(onHome);
+
+  // Paywall integrations resolve the reader's tier after the page loads.
+  await set({ accessTier: "subscribed" });
+  expect(await state(), "the tier changes at home").toEqual(onHome);
+
+  await set({ sourceUrl: "https://publisher.example/an-article" });
+  expect(await state(), "home to article").toEqual(onArticle);
+
+  await set({ sourceUrl: "https://publisher.example/" });
+  await page.locator(".default-player .composer input").first().click({ timeout: 2000 });
+  expect(await state(), "and back home, still usable").toEqual(onHome);
 });
 
 // How many distinct values a property takes over ~1s: 1 means it is not moving.

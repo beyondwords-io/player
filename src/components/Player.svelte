@@ -461,7 +461,9 @@
   $: widgetShowsVideo = effectiveWidgetStyle === "video"
     || (effectiveWidgetStyle === "default" && video === true && hasVideoContent);
   $: videoBehindWidget = showWidget && widgetShowsVideo && !isFullScreen;
-  $: videoBehindStatic = (interfaceStyle === "video" || (interfaceStyle === "default" && isVideo)) && !videoBehindWidget;
+  // loadedMedia outlives the content it came from, so after a video article
+  // the agent shown on its own would otherwise sit on a transparent surface.
+  $: videoBehindStatic = !agentOnlyWithoutContent && (interfaceStyle === "video" || (interfaceStyle === "default" && isVideo)) && !videoBehindWidget;
 
   // The sliding video and the default widget bar must land on the same rect,
   // so the geometry the default style implies is resolved once, here, and both
