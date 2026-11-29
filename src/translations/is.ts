@@ -14,6 +14,7 @@ export default {
   queue: "Biðröð",
   askAgent: "Spyrðu {name}",
   askAboutThisArticle: "Spyrðu um þessa grein eða eitthvað sem við höfum fjallað um",
+  askAboutAnythingWeveCovered: "Spyrðu um allt sem við höfum fjallað um",
   timeLeft: "{time} eftir",
   advertisement: "Auglýsing",
   advertisementAbbreviation: "AD",

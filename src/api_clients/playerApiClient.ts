@@ -86,6 +86,13 @@ class PlayerApiClient {
     return this.#fetchJson(`by_identifiers/${encodeURIComponent(JSON.stringify(array))}`, this.#paramsWithSummary());
   }
 
+  // The project's settings, agent and access tier, with no content. An empty
+  // list of identifiers matches nothing, and the API answers it with a 200
+  // whose content is [], where a single unknown identifier is a 404.
+  byProject() {
+    return this.#fetchJson(`by_identifiers/${encodeURIComponent("[]")}`);
+  }
+
   #fetchJson(path, params = this.params) {
     // Kept so tooling can show exactly which request produced the response.
     this.lastRequestUrl = `${this.baseUrl}/${path}${this.#queryString(params)}`;

@@ -14,6 +14,7 @@ export default {
   queue: "Sor",
   askAgent: "Kérdezd meg {name}",
   askAboutThisArticle: "Kérdezzen erről a cikkről vagy bármiről, amivel foglalkoztunk",
+  askAboutAnythingWeveCovered: "Kérdezzen bármiről, amivel foglalkoztunk",
   timeLeft: "{time} maradt",
   advertisement: "Reklám",
   advertisementAbbreviation: "Kr. u",

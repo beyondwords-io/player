@@ -14,6 +14,7 @@ export default {
   queue: "শাৰী",
   askAgent: "{name} সুধিব",
   askAboutThisArticle: "এই লেখাটোৰ বিষয়ে সুধিব, বা আমি আলোচনা কৰা যিকোনো কথাৰ বিষয়ে সুধিব",
+  askAboutAnythingWeveCovered: "আমি আলোচনা কৰা যিকোনো কথাৰ বিষয়ে সুধিব",
   timeLeft: "{time} বাকী আছে",
   advertisement: "বিজ্ঞাপন",
   advertisementAbbreviation: "খ্ৰীষ্টাব্দ",

@@ -14,6 +14,7 @@ export default {
   queue: "Kø",
   askAgent: "Spør {name}",
   askAboutThisArticle: "Spør om denne artikkelen, eller noe vi har dekket",
+  askAboutAnythingWeveCovered: "Spør om kva som helst vi har dekt",
   timeLeft: "{time} igjen",
   advertisement: "Annonse",
   advertisementAbbreviation: "AD",

@@ -14,6 +14,7 @@ export default {
   queue: "Foleni",
   askAgent: "Uliza {name}",
   askAboutThisArticle: "Uliza kuhusu nakala hii, au chochote ambacho tumeshughulikia",
+  askAboutAnythingWeveCovered: "Uliza kuhusu chochote ambacho tumeshughulikia",
   timeLeft: "{time} imesalia",
   advertisement: "Tangazo",
   advertisementAbbreviation: "AD",

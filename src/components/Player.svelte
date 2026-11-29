@@ -133,6 +133,12 @@
   // project has an agent; sessions themselves are opened with a credential
   // from the auth service (authApiUrl), never with this id.
   export let agentId = undefined;
+
+  // On a page BeyondWords has no content for (a homepage, a section front),
+  // show the project's agent on its own instead of nothing. The project still
+  // has to serve the agent and offer it in the widget. embedMode "agent" in
+  // the embed asks for the same, since it has nothing to play anyway.
+  export let showAgentWithoutContent = false;
   // Undefined means "follow the project". Assign light/dark/auto to override
   // it at runtime; assign null/undefined to restore the project preference.
   export let theme = undefined;
@@ -182,6 +188,9 @@
   export let resolvedThemePreference = "light";
 
   export let showMediaSession = false;
+  // Set by setPropsFromApi when nothing matched but the project's agent is
+  // shown on its own (see showAgentWithoutContent).
+  export let showingAgentWithoutContent = false;
   export let segmentLimitReached = false;
   export let metadataLoaded = false;
   export let isFullScreen = false;
@@ -251,7 +260,9 @@
     bw_channel: "player",
     bw_access_tier: apiPayload?.access_tier?.slug,
     project_id: projectId,
-    content_id: contentItem?.id,
+    // The agent's instructions read "none" as "you cannot see the reader's
+    // page"; leaving it out could stop a session starting at all.
+    content_id: contentItem?.id ?? "none",
     source_id: contentItem?.sourceId,
     title: contentItem?.title,
   });
@@ -417,7 +428,10 @@
 
   $: maxImageSize = isScreen ? 120 : isLarge ? 80 : 0;
 
-  $: showStaticInterface = showUserInterface && knownPlayerStyle(interfaceStyle) && content.length > 0;
+  // With no content the only thing worth showing is the agent, and only when
+  // the API said so (see showAgentWithoutContent).
+  $: agentOnlyWithoutContent = showingAgentWithoutContent && content.length === 0 && interfaceStyle === "default";
+  $: showStaticInterface = showUserInterface && knownPlayerStyle(interfaceStyle) && (content.length > 0 || agentOnlyWithoutContent);
 
   // Svelte sets bind:this to null when a component is destroyed. A swapped
   // interface is destroyed after its outro, so that null arrives after the new
@@ -571,7 +585,7 @@
       bind:this={boundInterface}
       {onEvent}
       {agentClient}
-      {embedMode}
+      embedMode={agentOnlyWithoutContent ? "agent" : embedMode}
       {analyticsId}
       theme={resolvedTheme}
       {systemDark}

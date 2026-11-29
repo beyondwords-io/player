@@ -14,6 +14,7 @@ export default {
   queue: "Pila",
   askAgent: "Pangutan-a si {name}",
   askAboutThisArticle: "Pangutan-a bahin niini nga artikulo, o bisan unsa nga among nahisgotan",
+  askAboutAnythingWeveCovered: "Pangutan-a bahin sa bisan unsa nga among nahisgotan",
   timeLeft: "{time} ang nahabilin",
   advertisement: "Advertisement",
   advertisementAbbreviation: "AD",

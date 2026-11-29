@@ -14,6 +14,7 @@ export default {
   queue: "Čakalna vrsta",
   askAgent: "Vprašaj {name}",
   askAboutThisArticle: "Vprašajte o tem članku ali o vsem, kar smo obravnavali",
+  askAboutAnythingWeveCovered: "Vprašajte o vsem, kar smo obravnavali",
   timeLeft: "Še {time}",
   advertisement: "Oglaševanje",
   advertisementAbbreviation: "AD",

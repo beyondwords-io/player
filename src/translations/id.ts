@@ -14,6 +14,7 @@ export default {
   queue: "Antrian",
   askAgent: "Tanya {name}",
   askAboutThisArticle: "Tanyakan tentang artikel ini, atau apa pun yang telah kami bahas",
+  askAboutAnythingWeveCovered: "Tanyakan tentang apa pun yang telah kami bahas",
   timeLeft: "{time} tersisa",
   advertisement: "Iklan",
   advertisementAbbreviation: "IKLAN",

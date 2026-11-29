@@ -14,6 +14,7 @@ export default {
   queue: "Tou",
   askAgent: "Vra {name}",
   askAboutThisArticle: "Vra oor hierdie artikel, of enigiets wat ons gedek het",
+  askAboutAnythingWeveCovered: "Vra oor enigiets wat ons gedek het",
   timeLeft: "{time} oor",
   advertisement: "Advertensie",
   advertisementAbbreviation: "AD",

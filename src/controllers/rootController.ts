@@ -110,6 +110,7 @@ class RootController {
   handlePressedSourceUrl()              { /* Do nothing */ }
 
   handleContentAvailable()              { /* Do nothing. */ }
+  handleAgentAvailableWithoutContent()  { /* Do nothing. */ }
   handleAgentClientChanged()            { /* Do nothing */ }
   handleDurationUpdated()               { /* Do nothing */ }
   handleMetadataLoaded({ loadedMedia }) { this.player.loadedMedia = loadedMedia; }

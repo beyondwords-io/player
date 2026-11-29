@@ -14,6 +14,7 @@ export default {
   queue: "Schlaang",
   askAgent: "Frot {name}",
   askAboutThisArticle: "Frot iwwer dësen Artikel, oder alles wat mir ofgedeckt hunn",
+  askAboutAnythingWeveCovered: "Frot iwwer alles wat mir ofgedeckt hunn",
   timeLeft: "{time} lénks",
   advertisement: "Annonce",
   advertisementAbbreviation: "AD",

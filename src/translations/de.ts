@@ -14,6 +14,7 @@ export default {
   queue: "Warteschlange",
   askAgent: "Fragen Sie {name}",
   askAboutThisArticle: "Fragen Sie nach diesem Artikel oder allem, was wir behandelt haben",
+  askAboutAnythingWeveCovered: "Fragen Sie nach allem, was wir behandelt haben",
   timeLeft: "{time} übrig",
   advertisement: "Werbung",
   advertisementAbbreviation: "AD",

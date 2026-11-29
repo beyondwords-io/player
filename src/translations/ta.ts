@@ -14,6 +14,7 @@ export default {
   queue: "வரிசை",
   askAgent: "{name} ஐ கேள்",
   askAboutThisArticle: "இந்தக் கட்டுரையைப் பற்றியோ அல்லது நாங்கள் உள்ளடக்கிய எதையும் பற்றியோ கேளுங்கள்",
+  askAboutAnythingWeveCovered: "நாங்கள் உள்ளடக்கிய எதைப் பற்றியும் கேளுங்கள்",
   timeLeft: "{time} மீதமுள்ளது",
   advertisement: "விளம்பரம்",
   advertisementAbbreviation: "கி.பி",

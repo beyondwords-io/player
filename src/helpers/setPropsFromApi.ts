@@ -109,14 +109,28 @@ const setPropsFromApi = async (player) => {
   });
   const data = await fetchData(client, identifiers).catch(() => {});
 
+  // Nothing matched. An embed that wants the agent anyway asks for the
+  // project on its own, unless the response it has already carries it.
+  const projectData = !hasContent(data) && wantsAgentWithoutContent(player)
+    ? (data?.settings ? data : await client.byProject().catch(() => {}))
+    : undefined;
+
   // Kept for tooling (see the control panel): the response verbatim, the URL it
   // came from, and every value the API tried to set. Also set when no content
   // came back, so a 404 or an empty response is still inspectable.
-  player.apiPayload = data;
+  player.apiPayload = projectData || data;
   player.apiRequestUrl = client.lastRequestUrl;
   player.apiProps = {};
 
-  if (!data?.content) { handleNoContent(player); return; }
+  if (!hasContent(data)) {
+    if (agentServedWithoutContent(player, projectData)) {
+      handleAgentWithoutContent(player, projectData);
+    } else {
+      handleNoContent(player);
+    }
+
+    return;
+  }
 
   // The player allows you to override props from the API by adding them in the script tag.
   // For example, you could add { backgroundCollor: "yellow" } to set a different color.
@@ -125,6 +139,29 @@ const setPropsFromApi = async (player) => {
   // change will only persist if it was initially overridden in the script tag.
   setProps(player, data);
   handleContent(player);
+};
+
+// An empty list is no content too: treating it as content would announce
+// ContentAvailable for nothing and leave the default style's skeleton up.
+const hasContent = (data) => Array.isArray(data?.content) && data.content.length > 0;
+
+// The embed asks for the agent on pages BeyondWords has no content for:
+// alongside audio where there is some (showAgentWithoutContent), or as the
+// agent-only embed, which has nothing to play wherever it is.
+const wantsAgentWithoutContent = (player) => (
+  player.showAgentWithoutContent === true || player.initialProps?.embedMode === "agent"
+);
+
+// Only an agent the project actually serves, offered in the widget, in the
+// default style the agent lives in. An agentId in the embed cannot switch on
+// an agent the dashboard has switched off.
+const agentServedWithoutContent = (player, data) => {
+  if (!data?.settings || !data.conversational_agent?.elevenlabs_agent_id) { return false; }
+
+  const playerStyle = player.initialProps?.playerStyle ?? data.settings.player_style;
+  const embedMode = player.initialProps?.embedMode ?? data.settings.embed_mode;
+
+  return playerStyle === "default" && !!embedMode && embedMode !== "audio";
 };
 
 const identifiersArray = (player) => {
@@ -150,6 +187,7 @@ const fetchData = (client, identifiers) => {
 };
 
 const handleNoContent = (player) => {
+  player.showingAgentWithoutContent = false;
   resetSomeProps(player);
   setContentProp(player);
   setAdvertsProp(player);
@@ -170,6 +208,21 @@ const handleNoContent = (player) => {
   }));
 };
 
+// The project's look, agent and access tier, with nothing to play: no
+// content, and none of the adverts or intros that go with content. The event
+// is not NoContentAvailable, so an embed that hides itself on that event does
+// not hide the agent it asked for.
+const handleAgentWithoutContent = (player, data) => {
+  setProps(player, { ...data, content: [], ads: [], settings: { ...data.settings, intros_outros: [] } });
+  player.showingAgentWithoutContent = true;
+
+  player.onEvent?.(newEvent({
+    type: "AgentAvailableWithoutContent",
+    description: "No content matched the identifiers, so the player shows the project's agent on its own.",
+    initiatedBy: "browser",
+  }));
+};
+
 const handleContent = (player) => {
   player.onEvent?.(newEvent({
     type: "ContentAvailable",
@@ -185,6 +238,7 @@ const setProps = (player, data) => {
   const themeColors = selectedTheme === "dark" ? apiPalettes.darkTheme : apiPalettes.lightTheme;
   const videoColors = apiPalettes.videoTheme;
 
+  player.showingAgentWithoutContent = false;
   resetSomeProps(player);
   setContentProp(player, data);
   setAdvertsProp(player, data);

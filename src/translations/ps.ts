@@ -14,6 +14,7 @@ export default {
   queue: "کتار",
   askAgent: "پوښتنه وکړئ {name}",
   askAboutThisArticle: "د دې مقالې، یا هر هغه څه په اړه پوښتنه وکړئ چې موږ یې پوښلي دي",
+  askAboutAnythingWeveCovered: "د هر هغه څه په اړه پوښتنه وکړئ چې موږ یې پوښلي دي",
   timeLeft: "{time} پاتې",
   advertisement: "اعلان",
   advertisementAbbreviation: "AD",

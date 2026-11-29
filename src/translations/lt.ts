@@ -14,6 +14,7 @@ export default {
   queue: "Eilė",
   askAgent: "Paklausk {name}",
   askAboutThisArticle: "Paklauskite apie šį straipsnį ar bet ką, ką aptarėme",
+  askAboutAnythingWeveCovered: "Paklauskite apie bet ką, ką aptarėme",
   timeLeft: "Liko {time}",
   advertisement: "Reklama",
   advertisementAbbreviation: "AD",

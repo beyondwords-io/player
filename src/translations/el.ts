@@ -14,6 +14,7 @@ export default {
   queue: "Ουρά",
   askAgent: "Ρωτήστε {name}",
   askAboutThisArticle: "Ρωτήστε για αυτό το άρθρο ή οτιδήποτε έχουμε καλύψει",
+  askAboutAnythingWeveCovered: "Ρωτήστε για οτιδήποτε έχουμε καλύψει",
   timeLeft: "Απομένουν {time}",
   advertisement: "Διαφήμιση",
   advertisementAbbreviation: "μ.Χ",

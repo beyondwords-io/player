@@ -14,6 +14,7 @@ export default {
   queue: "Ciw",
   askAgent: "Gofynnwch i {name}",
   askAboutThisArticle: "Gofynnwch am yr erthygl hon, neu unrhyw beth rydyn ni wedi'i gynnwys",
+  askAboutAnythingWeveCovered: "Gofynnwch am unrhyw beth rydyn ni wedi'i gynnwys",
   timeLeft: "Gadawodd {time}",
   advertisement: "Hysbyseb",
   advertisementAbbreviation: "AD",

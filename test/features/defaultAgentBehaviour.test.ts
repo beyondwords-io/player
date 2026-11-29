@@ -509,6 +509,106 @@ test("default player live agent behaviour", async ({ page }) => {
   expect(await page.locator(".default-player .composer input").count(), "the composer came back").toBeGreaterThan(0);
 });
 
+// A homepage or section front has no BeyondWords content. An embed that asks
+// for the agent there gets the project's agent on its own; one that does not
+// ask still shows nothing, as before.
+test("default player agent without content behaviour", async ({ page }) => {
+  const authRequests = await stubAuthService(page);
+  const playerRequests = [];
+  let project = {
+    language: "en",
+    content: [],
+    playlist: null,
+    ads: [],
+    continuous_playback_content_id: null,
+    // The settings production serves with every response (project 54178's).
+    settings: {
+      theme: "light", player_style: "default", embed_mode: "audio-agent", widget_embed_mode: "auto", widget_style: "none",
+      variants: ["article"], intros_outros: [], radius: 8, title_enabled: false, logo_icon_enabled: true, skip_button_style: "auto",
+      analytics_enabled: false, agent_voice_enabled: true, agent_shortcuts: [], agent_placeholder: null,
+    },
+    video_settings: { logo_image_position: "top-right" },
+    conversational_agent: { elevenlabs_agent_id: "agent_kit", name: null },
+    access_tier: { slug: "anonymous", player_agent: { questions_limit: null, seconds_limit: null } },
+  };
+
+  await page.route("https://api.beyondwords.io/v1/projects/54178/player/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.replace("/v1/projects/54178/player/", "");
+    playerRequests.push(path);
+
+    if (path === "by_identifiers/%5B%5D") {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(project) });
+    } else {
+      await route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+    }
+  });
+
+  await page.goto("http://localhost:8000");
+  await waitForStylesToLoad(page);
+
+  await page.evaluate(() => {
+    window.__sdkLog = [];
+    window.__elevenLabsClientStub = {
+      Conversation: {
+        startSession: async (config) => {
+          window.__sdkLog.push({ event: "start", textOnly: !!config.textOnly, dynamicVariables: config.dynamicVariables });
+          return { sendUserMessage: (text) => window.__sdkLog.push({ event: "message", text }), sendUserActivity: () => {}, setMicMuted: () => {}, endSession: async () => {} };
+        },
+      },
+    };
+  });
+
+  const mount = async (options) => await page.evaluate(async (options) => {
+    window.__events = [];
+    BeyondWords.Player.destroyAll();
+    const player = new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, ...options });
+    player.addEventListener("<any>", (event) => window.__events.push(event.type));
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    return window.__events.filter((type) => /Content/.test(type));
+  }, options);
+
+  // Asked for: the page lookup finds nothing, so the project is fetched once
+  // and its agent shows on its own, inviting questions about the archive.
+  expect(await mount({ showAgentWithoutContent: true })).toEqual(["AgentAvailableWithoutContent"]);
+  expect(playerRequests).toHaveLength(2);
+  expect(playerRequests[0]).toMatch(/^by_source_url\//);
+  expect(playerRequests[1]).toEqual("by_identifiers/%5B%5D");
+  expect(await page.locator(".default-player .agent-prompt").textContent()).toEqual("Ask about anything we've covered");
+
+  const input = page.locator(".default-player .composer input").first();
+  expect(await input.getAttribute("placeholder")).toEqual("Ask about anything we've covered…");
+  expect(await page.locator(".default-player .play-pause, .default-player .chat-button").count(), "nothing to play").toEqual(0);
+
+  // A question starts a text session for the real project, and tells the
+  // agent there is no article on this page.
+  await input.click();
+  await input.type("What's new today?");
+  await input.press("Enter");
+  await page.waitForTimeout(300);
+
+  expect(authRequests).toEqual([{ project_id: 54178, mode: "text" }]);
+  expect(await page.evaluate(() => window.__sdkLog)).toMatchObject([
+    { event: "start", textOnly: true, dynamicVariables: { content_id: "none", project_id: 54178, bw_access_tier: "anonymous" } },
+    { event: "message", text: "What's new today?" },
+  ]);
+
+  // The agent's name, when the project has one, heads the panel as usual.
+  project = { ...project, conversational_agent: { elevenlabs_agent_id: "agent_kit", name: "Kit" } };
+  await mount({ embedMode: "agent" });
+  expect(await page.locator(".default-player .agent-prompt").textContent()).toEqual("Ask Kit");
+
+  // Not asked for: one lookup, NoContentAvailable, and nothing on the page.
+  playerRequests.length = 0;
+  expect(await mount({})).toEqual(["NoContentAvailable"]);
+  expect(playerRequests).toHaveLength(1);
+  expect(await page.locator(".default-player").count()).toEqual(0);
+
+  // Asked for, but the dashboard offers no agent in the widget.
+  project = { ...project, settings: { ...project.settings, embed_mode: "audio" } };
+  expect(await mount({ showAgentWithoutContent: true })).toEqual(["NoContentAvailable"]);
+  expect(await page.locator(".default-player").count()).toEqual(0);
+});
+
 // How many distinct values a property takes over ~1s: 1 means it is not moving.
 const moves = async (page, selector, property) => await page.evaluate(async ([selector, property]) => {
   const element = document.querySelector(selector);

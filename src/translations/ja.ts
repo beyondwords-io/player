@@ -14,6 +14,7 @@ export default {
   queue: "キュー",
   askAgent: "{name} に質問してください",
   askAboutThisArticle: "この記事やこれまでに取り上げた内容について質問してください",
+  askAboutAnythingWeveCovered: "これまでに取り上げた内容について何でも質問してください",
   timeLeft: "残り{time}",
   advertisement: "広告",
   advertisementAbbreviation: "広告",

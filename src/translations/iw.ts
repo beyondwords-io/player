@@ -14,6 +14,7 @@ export default {
   queue: "תור",
   askAgent: "שאל את {name}",
   askAboutThisArticle: "שאל על מאמר זה, או כל דבר שסקרנו",
+  askAboutAnythingWeveCovered: "שאל על כל דבר שסקרנו",
   timeLeft: "נותרו {time}",
   advertisement: "פרסומת",
   advertisementAbbreviation: "לספירה",
