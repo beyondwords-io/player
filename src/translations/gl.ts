@@ -31,7 +31,9 @@ export default {
   connecting: "Conectando…",
   cancel: "Cancelar",
   talkingSpeakOverOrTap: "Falando: fala sobre ela ou toca",
+  talkingSpeakOverIt: "Falando: fala para interromper",
   listening: "Escoitando…",
+  microphoneMuted: "Silenciado",
   end: "Fin",
   questionsRemaining: "Quedan {remaining} de {total}",
   startVoiceConversation: "Iniciar unha conversa de voz",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Ver o vídeo en pantalla completa",
   changePlaybackRate: "Cambiar a velocidade de reprodución",
   downloadAudio: "Descargar o audio",
+  muteMicrophone: "Silenciar o micrófono",
 };

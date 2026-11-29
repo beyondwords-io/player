@@ -31,7 +31,9 @@ export default {
   connecting: "সংযোগ...",
   cancel: "বাতিল কৰক",
   talkingSpeakOverOrTap: "কথা কোৱা — ইয়াৰ ওপৰত কথা কওক, বা টেপ কৰক",
+  talkingSpeakOverIt: "কথা কৈ আছে — মাজতে কথা কওক",
   listening: "শুনা...",
+  microphoneMuted: "মিউট কৰা হৈছে",
   end: "শেষ",
   questionsRemaining: "{total} ৰ {remaining} বাকী আছে",
   startVoiceConversation: "কণ্ঠৰ কথোপকথন আৰম্ভ কৰক",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "ভিডিঅ' সম্পূৰ্ণ স্ক্ৰীনত চাওক",
   changePlaybackRate: "প্লেবেক গতি সলনি কৰক",
   downloadAudio: "অডিঅ' ডাউনল'ড কৰক",
+  muteMicrophone: "মাইক্ৰ'ফ'ন মিউট কৰক",
 };

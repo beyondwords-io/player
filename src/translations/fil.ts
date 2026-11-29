@@ -31,7 +31,9 @@ export default {
   connecting: "Kumokonekta…",
   cancel: "Kanselahin",
   talkingSpeakOverOrTap: "Nagsasalita — magsalita tungkol dito, o mag-tap",
+  talkingSpeakOverIt: "Nagsasalita — magsalita lang para sumabat",
   listening: "Nakikinig...",
+  microphoneMuted: "Naka-mute",
   end: "Tapusin",
   questionsRemaining: "{remaining} ng {total} ang natitira",
   startVoiceConversation: "Magsimula ng voice conversation",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Gawing full screen ang video",
   changePlaybackRate: "Baguhin ang bilis ng playback",
   downloadAudio: "I-download ang audio",
+  muteMicrophone: "I-mute ang mikropono",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "Jungiamasi…",
   cancel: "Atšaukti",
   talkingSpeakOverOrTap: "Kalbėjimas – kalbėkite per jį arba bakstelėkite",
+  talkingSpeakOverIt: "Kalbėjimas – kalbėkite, kad pertrauktumėte",
   listening: "Klausoma…",
+  microphoneMuted: "Nutildyta",
   end: "Pabaiga",
   questionsRemaining: "Liko {remaining} iš {total}",
   startVoiceConversation: "Pradėkite balso pokalbį",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Visas ekranas",
   changePlaybackRate: "Keisti atkūrimo greitį",
   downloadAudio: "Atsisiųsti garso įrašą",
+  muteMicrophone: "Nutildyti mikrofoną",
 };

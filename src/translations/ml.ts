@@ -31,7 +31,9 @@ export default {
   connecting: "ബന്ധിപ്പിക്കുന്നു...",
   cancel: "റദ്ദാക്കുക",
   talkingSpeakOverOrTap: "സംസാരിക്കുന്നു - അതിനെ കുറിച്ച് സംസാരിക്കുക, അല്ലെങ്കിൽ ടാപ്പ് ചെയ്യുക",
+  talkingSpeakOverIt: "സംസാരിക്കുന്നു - ഇടയ്ക്ക് കയറി സംസാരിക്കുക",
   listening: "കേൾക്കുന്നു...",
+  microphoneMuted: "മ്യൂട്ട് ചെയ്തു",
   end: "അവസാനം",
   questionsRemaining: "{remaining} / {total} ശേഷിക്കുന്നു",
   startVoiceConversation: "ഒരു ശബ്ദ സംഭാഷണം ആരംഭിക്കുക",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "വീഡിയോ പൂർണ്ണ സ്‌ക്രീനാക്കുക",
   changePlaybackRate: "പ്ലേബാക്ക് വേഗത മാറ്റുക",
   downloadAudio: "ഓഡിയോ ഡൗൺലോഡ് ചെയ്യുക",
+  muteMicrophone: "മൈക്രോഫോൺ മ്യൂട്ട് ചെയ്യുക",
 };

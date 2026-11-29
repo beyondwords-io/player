@@ -31,7 +31,9 @@ export default {
   connecting: "Wrthi'n cysylltu…",
   cancel: "Canslo",
   talkingSpeakOverOrTap: "Siarad - siarad drosto, neu dapio",
+  talkingSpeakOverIt: "Yn siarad - siaradwch i dorri ar ei draws",
   listening: "Wrth wrando…",
+  microphoneMuted: "Wedi'i dewi",
   end: "Diwedd",
   questionsRemaining: "{remaining} o {total} ar ôl",
   startVoiceConversation: "Dechreuwch sgwrs llais",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Sgrin lawn",
   changePlaybackRate: "Newid cyflymder chwarae",
   downloadAudio: "Lawrlwytho'r sain",
+  muteMicrophone: "Tewi'r meicroffon",
 };

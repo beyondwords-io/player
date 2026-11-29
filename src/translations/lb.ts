@@ -31,7 +31,9 @@ export default {
   connecting: "Connectéiert…",
   cancel: "Ofbriechen",
   talkingSpeakOverOrTap: "Schwätzen - schwätzt driwwer, oder tippt",
+  talkingSpeakOverIt: "Schwätzt - einfach schwätzen, fir z'ënnerbriechen",
   listening: "Lauschtert…",
+  microphoneMuted: "Stommgeschalt",
   end: "Enn",
   questionsRemaining: "{remaining} vun {total} lénks",
   startVoiceConversation: "Start eng Stëmm Gespréich",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Video am Vollbild weisen",
   changePlaybackRate: "Ofspillvitesse änneren",
   downloadAudio: "Audio eroflueden",
+  muteMicrophone: "Mikrofon stommschalten",
 };

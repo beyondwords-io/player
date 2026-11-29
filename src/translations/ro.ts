@@ -31,7 +31,9 @@ export default {
   connecting: "Se conectează...",
   cancel: "Anulează",
   talkingSpeakOverOrTap: "Vorbește — vorbește peste el sau atinge",
+  talkingSpeakOverIt: "Vorbește — întrerupe-l vorbind",
   listening: "Ascultând…",
+  microphoneMuted: "Sunet dezactivat",
   end: "Sfârșit",
   questionsRemaining: "Au mai rămas {remaining} din {total}",
   startVoiceConversation: "Începeți o conversație vocală",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Treci la ecran complet",
   changePlaybackRate: "Schimbă viteza de redare",
   downloadAudio: "Descarcă fișierul audio",
+  muteMicrophone: "Dezactivează sunetul microfonului",
 };

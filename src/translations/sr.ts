@@ -31,7 +31,9 @@ export default {
   connecting: "Повезивање…",
   cancel: "Откажи",
   talkingSpeakOverOrTap: "Разговор — говорите преко њега или додирните",
+  talkingSpeakOverIt: "Говорим — можете да ме прекинете гласом",
   listening: "слушам…",
+  microphoneMuted: "Микрофон искључен",
   end: "Крај",
   questionsRemaining: "Преостало је {remaining} од {total}",
   startVoiceConversation: "Започните гласовни разговор",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Прикажи видео преко целог екрана",
   changePlaybackRate: "Промени брзину репродукције",
   downloadAudio: "Преузми аудио",
+  muteMicrophone: "Искључи микрофон",
 };

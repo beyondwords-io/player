@@ -31,7 +31,9 @@ export default {
   connecting: "연결 중…",
   cancel: "취소",
   talkingSpeakOverOrTap: "말하기 - 위에서 말하거나 탭하세요.",
+  talkingSpeakOverIt: "말하는 중 — 말하면 끼어들 수 있습니다",
   listening: "듣는 중…",
+  microphoneMuted: "음소거됨",
   end: "끝",
   questionsRemaining: "{total} 중 {remaining} 남음",
   startVoiceConversation: "음성 대화 시작",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "동영상 전체화면으로 보기",
   changePlaybackRate: "재생 속도 변경",
   downloadAudio: "오디오 다운로드",
+  muteMicrophone: "마이크 음소거",
 };

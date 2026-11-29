@@ -31,7 +31,9 @@ export default {
   connecting: "Nyambung…",
   cancel: "Batal",
   talkingSpeakOverOrTap: "Ngomong - ngomongake, utawa tutul",
+  talkingSpeakOverIt: "Lagi ngomong - ngomong wae kanggo nyela",
   listening: "Ngrungokake…",
+  microphoneMuted: "Mikrofon dipateni",
   end: "Pungkasan",
   questionsRemaining: "{remaining} saka {total} sisa",
   startVoiceConversation: "Miwiti obrolan swara",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Tuduhake video ing layar kebak",
   changePlaybackRate: "Ganti kacepetan muter",
   downloadAudio: "Undhuh audio",
+  muteMicrophone: "Pateni mikrofon",
 };

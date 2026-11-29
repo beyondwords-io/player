@@ -31,7 +31,9 @@ export default {
   connecting: "نښلول…",
   cancel: "لغوه کړئ",
   talkingSpeakOverOrTap: "خبرې کول - په دې باندې خبرې وکړئ، یا ټپ کړئ",
+  talkingSpeakOverIt: "خبرې کول - د مداخلې لپاره خبرې وکړئ",
   listening: "اوریدل…",
+  microphoneMuted: "غږ بند دی",
   end: "پای",
   questionsRemaining: "د {total} څخه {remaining} پاتې",
   startVoiceConversation: "غږیز خبرې اترې پیل کړئ",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "ویډیو پوره سکرین کړئ",
   changePlaybackRate: "د چلولو سرعت بدل کړئ",
   downloadAudio: "غږ ډاونلوډ کړئ",
+  muteMicrophone: "د مایکروفون غږ بند کړئ",
 };

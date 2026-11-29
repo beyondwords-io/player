@@ -12,6 +12,8 @@
   import ChatThread from "./ChatThread.svelte";
   import ArrowUp from "../svg_icons/default_player/ArrowUp.svelte";
   import VoiceMode from "../svg_icons/default_player/VoiceMode.svelte";
+  import Microphone from "../svg_icons/default_player/Microphone.svelte";
+  import MicrophoneMuted from "../svg_icons/default_player/MicrophoneMuted.svelte";
   import LockSimple from "../svg_icons/default_player/LockSimple.svelte";
 
   export let tokens: DefaultPlayerTokens;
@@ -42,6 +44,7 @@
   $: lastRow = thread[thread.length - 1];
   $: streaming = !!(lastRow?.role === "agent" && lastRow.streaming);
   $: inCall = kind === "voice" && status !== "connecting";
+  $: muted = $agentClient.muted;
 
   $: placeholder = agentPlaceholder || `${translate("askAboutThisArticle")}…`;
 
@@ -121,6 +124,10 @@
 
   const endCall = () => agentClient.endSession();
 
+  // The call stays live; only the reader's mic goes off. The agent can still
+  // be spoken to by typing, and End still hangs up.
+  const toggleMute = () => agentClient.setMicMuted(!muted);
+
   const handleKeydown = (event: KeyboardEvent): void => {
     agentClient.sendUserActivity();
 
@@ -177,14 +184,18 @@
     {#if inCall}
       <div class="composer strip" style="border-top-color: {tokens.divider}">
         <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} generating={status === "talking"} />
-        {#if status === "talking" && agentClient.canInterrupt}
+        {#if status === "talking" && agentClient.canInterrupt && !muted}
           <!-- The whole label is the interrupt: speak over it, or tap. -->
           <button type="button" class="strip-interrupt" style="color: {tokens.text}; outline-color: {tokens.text}" on:click={stop} on:mouseup={blurElement}>
             {translate("talkingSpeakOverOrTap")}
           </button>
+        {:else if muted}
+          <!-- Speaking over the agent can't work with the mic off, so muted
+               outranks the talking hint. The orb still shows the agent talking. -->
+          <span class="strip-label" style="color: {tokens.text}">{translate("microphoneMuted")}</span>
         {:else if status === "talking"}
           <!-- The live agent has no client-side interrupt; speaking over it is the interrupt. -->
-          <span class="strip-label" style="color: {tokens.text}">Talking — speak over it</span>
+          <span class="strip-label" style="color: {tokens.text}">{translate("talkingSpeakOverIt")}</span>
         {:else}
           <span class="strip-label" style="color: {tokens.text}">{translate("listening")}</span>
         {/if}
@@ -192,6 +203,23 @@
         {#if voiceBudget !== null}
           <span class="counter" style="color: {tokens.muted}">{translate("timeLeft").replace("{time}", formattedSecondsLeft)}</span>
         {/if}
+        <!-- A toggle keeps one name and reports its state, so screen readers
+             hear "Mute microphone, pressed" rather than a label that flips. -->
+        <button
+          type="button"
+          class="mic"
+          style="border-color: {tokens.divider}; --bg: {muted ? tokens.pressed : "transparent"}; --hover-bg: {muted ? tokens.pressed : tokens.hover}; outline-color: {tokens.text}"
+          aria-label={translate("muteMicrophone")}
+          aria-pressed={muted}
+          on:click={toggleMute}
+          on:mouseup={blurElement}
+        >
+          {#if muted}
+            <MicrophoneMuted size={16} color={tokens.icon} />
+          {:else}
+            <Microphone size={16} color={tokens.icon} />
+          {/if}
+        </button>
         <button type="button" class="pill" style="border-color: {tokens.divider}; color: {tokens.text}; --hover-bg: {tokens.hover}; outline-color: {tokens.text}" on:click={endCall} on:mouseup={blurElement}>{translate("end")}</button>
       </div>
     {/if}
@@ -349,9 +377,14 @@
     white-space: nowrap;
   }
 
+  /* The label gives way first when the strip runs out of room, so the mic
+     toggle and End always stay on screen. */
   .strip-label {
-    flex-shrink: 0;
+    min-width: 0;
+    overflow: hidden;
     font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .strip-grow {
@@ -373,6 +406,44 @@
     outline-width: 2px;
     outline-style: solid;
     outline-offset: 2px;
+  }
+
+  /* Pill-height, round, and grown to a 44px target like the bar's icon
+     controls; the strip's 10px gap keeps the target off End's. */
+  .mic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 9999px;
+    background: var(--bg, transparent);
+    cursor: pointer;
+  }
+
+  .mic::before {
+    position: absolute;
+    inset: -8px;
+    content: "";
+  }
+
+  .mic:focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mic:hover {
+      background: var(--hover-bg);
+    }
   }
 
   .pill {

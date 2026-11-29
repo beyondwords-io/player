@@ -31,7 +31,9 @@ export default {
   connecting: "Падключэнне...",
   cancel: "Адмяніць",
   talkingSpeakOverOrTap: "Размова — прагаворыце або націсніце",
+  talkingSpeakOverIt: "Гаворыць — гаварыце, каб перабіць",
   listening: "Праслухоўванне...",
+  microphoneMuted: "Мікрафон выключаны",
   end: "Канец",
   questionsRemaining: "Засталося {remaining} з {total}",
   startVoiceConversation: "Пачаць галасавую размову",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Разгарнуць відэа на ўвесь экран",
   changePlaybackRate: "Змяніць хуткасць прайгравання",
   downloadAudio: "Спампаваць аўдыя",
+  muteMicrophone: "Выключыць мікрафон",
 };

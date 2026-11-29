@@ -31,7 +31,9 @@ export default {
   connecting: "Қосылуда…",
   cancel: "Болдырмау",
   talkingSpeakOverOrTap: "Сөйлесу — оның үстінен сөйлеңіз немесе түртіңіз",
+  talkingSpeakOverIt: "Сөйлеп тұр — сөзін бөлу үшін сөйлеңіз",
   listening: "Тыңдалуда…",
+  microphoneMuted: "Дыбысы өшірілген",
   end: "Аяқтау",
   questionsRemaining: "{remaining}/{total} қалды",
   startVoiceConversation: "Дауыстық сөйлесуді бастаңыз",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Бейнені толық экранға шығару",
   changePlaybackRate: "Ойнату жылдамдығын өзгерту",
   downloadAudio: "Аудионы жүктеп алу",
+  muteMicrophone: "Микрофон дыбысын өшіру",
 };

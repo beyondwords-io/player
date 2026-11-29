@@ -31,7 +31,9 @@ export default {
   connecting: "Opretter forbindelse...",
   cancel: "Annuller",
   talkingSpeakOverOrTap: "Taler – tal over det, eller tryk",
+  talkingSpeakOverIt: "Taler – tal for at afbryde",
   listening: "Lytter...",
+  microphoneMuted: "Lyd slået fra",
   end: "Slut",
   questionsRemaining: "{remaining} af {total} tilbage",
   startVoiceConversation: "Start en stemmesamtale",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Vis videoen i fuld skærm",
   changePlaybackRate: "Skift afspilningshastighed",
   downloadAudio: "Download lyd",
+  muteMicrophone: "Slå mikrofonen fra",
 };

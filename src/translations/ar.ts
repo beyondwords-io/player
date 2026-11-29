@@ -31,7 +31,9 @@ export default {
   connecting: "جارٍ الاتصال…",
   cancel: "إلغاء",
   talkingSpeakOverOrTap: "التحدث — تحدث فوقه، أو اضغط على",
+  talkingSpeakOverIt: "يتحدث — تحدّث لمقاطعته",
   listening: "جاري الاستماع…",
+  microphoneMuted: "تم كتم الصوت",
   end: "نهاية",
   questionsRemaining: "{remaining} من {total} متبقي",
   startVoiceConversation: "ابدأ محادثة صوتية",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "عرض الفيديو بملء الشاشة",
   changePlaybackRate: "تغيير سرعة التشغيل",
   downloadAudio: "تنزيل الصوت",
+  muteMicrophone: "كتم صوت الميكروفون",
 };

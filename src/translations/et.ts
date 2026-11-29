@@ -31,7 +31,9 @@ export default {
   connecting: "Ühendamine…",
   cancel: "Tühista",
   talkingSpeakOverOrTap: "Rääkimine – rääkige üle või puudutage",
+  talkingSpeakOverIt: "Rääkimine – katkestamiseks rääkige",
   listening: "Kuulamine…",
+  microphoneMuted: "Vaigistatud",
   end: "Lõpp",
   questionsRemaining: "{remaining} {total}-st on jäänud",
   startVoiceConversation: "Alustage häälvestlust",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Täisekraan",
   changePlaybackRate: "Muuda esituskiirust",
   downloadAudio: "Laadi helifail alla",
+  muteMicrophone: "Vaigista mikrofon",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "కనెక్ట్ చేస్తోంది...",
   cancel: "రద్దు చేయి",
   talkingSpeakOverOrTap: "మాట్లాడటం — దానిపై మాట్లాడండి లేదా నొక్కండి",
+  talkingSpeakOverIt: "మాట్లాడుతోంది — అంతరాయం కలిగించడానికి మాట్లాడండి",
   listening: "వింటున్నారు...",
+  microphoneMuted: "మ్యూట్ చేయబడింది",
   end: "ముగింపు",
   questionsRemaining: "{remaining}లో {total} మిగిలి ఉంది",
   startVoiceConversation: "వాయిస్ సంభాషణను ప్రారంభించండి",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "వీడియోను ఫుల్ స్క్రీన్ చేయండి",
   changePlaybackRate: "ప్లేబ్యాక్ వేగాన్ని మార్చండి",
   downloadAudio: "ఆడియోను డౌన్‌లోడ్ చేయండి",
+  muteMicrophone: "మైక్రోఫోన్‌ను మ్యూట్ చేయండి",
 };

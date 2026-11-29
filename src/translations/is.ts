@@ -31,7 +31,9 @@ export default {
   connecting: "Tengist…",
   cancel: "Hætta við",
   talkingSpeakOverOrTap: "Talandi — talaðu yfir það eða bankaðu á",
+  talkingSpeakOverIt: "Talandi — talaðu til að grípa fram í",
   listening: "Hlustar…",
+  microphoneMuted: "Þaggað",
   end: "Enda",
   questionsRemaining: "{remaining} af {total} eftir",
   startVoiceConversation: "Byrjaðu talsamtal",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Sýna myndbandið á öllum skjánum",
   changePlaybackRate: "Breyta spilunarhraða",
   downloadAudio: "Hlaða niður hljóði",
+  muteMicrophone: "Þagga niður í hljóðnema",
 };

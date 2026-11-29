@@ -31,7 +31,9 @@ export default {
   connecting: "დაკავშირება…",
   cancel: "გაუქმება",
   talkingSpeakOverOrTap: "საუბარი — ისაუბრეთ მასზე ან შეეხეთ",
+  talkingSpeakOverIt: "საუბრობს — ისაუბრეთ, რომ შეაწყვეტინოთ",
   listening: "მოსმენა…",
+  microphoneMuted: "დადუმებულია",
   end: "დასასრული",
   questionsRemaining: "დარჩა {remaining} {total}-დან",
   startVoiceConversation: "დაიწყეთ ხმოვანი საუბარი",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "სრულ ეკრანზე გადასვლა",
   changePlaybackRate: "დაკვრის სიჩქარის შეცვლა",
   downloadAudio: "აუდიოს ჩამოტვირთვა",
+  muteMicrophone: "მიკროფონის დადუმება",
 };

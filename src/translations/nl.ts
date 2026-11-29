@@ -31,7 +31,9 @@ export default {
   connecting: "Verbinden…",
   cancel: "Annuleer",
   talkingSpeakOverOrTap: "Praten - spreek erover of tik",
+  talkingSpeakOverIt: "Praten - spreek om te onderbreken",
   listening: "Luisteren…",
+  microphoneMuted: "Gedempt",
   end: "Einde",
   questionsRemaining: "{remaining} van {total} over",
   startVoiceConversation: "Start een spraakgesprek",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Video op volledig scherm weergeven",
   changePlaybackRate: "Afspeelsnelheid wijzigen",
   downloadAudio: "Audio downloaden",
+  muteMicrophone: "Microfoon dempen",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "Yhdistetään…",
   cancel: "Peruuta",
   talkingSpeakOverOrTap: "Puhuminen – puhu sen yli tai napauta",
+  talkingSpeakOverIt: "Puhuu – keskeytä puhumalla",
   listening: "Kuuntelee…",
+  microphoneMuted: "Mykistetty",
   end: "Loppu",
   questionsRemaining: "{remaining}/{total} jäljellä",
   startVoiceConversation: "Aloita äänikeskustelu",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Koko näyttö",
   changePlaybackRate: "Muuta toistonopeutta",
   downloadAudio: "Lataa äänitiedosto",
+  muteMicrophone: "Mykistä mikrofoni",
 };

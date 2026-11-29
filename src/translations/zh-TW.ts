@@ -30,7 +30,9 @@ export default {
   connecting: "正在連線…",
   cancel: "取消",
   talkingSpeakOverOrTap: "說話 - 說話，或點擊",
+  talkingSpeakOverIt: "正在說話 — 開口即可打斷",
   listening: "正在聽…",
+  microphoneMuted: "已靜音",
   end: "結束",
   questionsRemaining: "剩餘 {remaining} 共 {total}",
   startVoiceConversation: "開始語音對話",
@@ -62,4 +64,5 @@ export default {
   maximizeVideo: "全螢幕觀看影片",
   changePlaybackRate: "調整播放速度",
   downloadAudio: "下載音訊",
+  muteMicrophone: "將麥克風靜音",
 };

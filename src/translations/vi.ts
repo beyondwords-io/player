@@ -31,7 +31,9 @@ export default {
   connecting: "Đang kết nối…",
   cancel: "Hủy bỏ",
   talkingSpeakOverOrTap: "Đang nói - nói qua nó hoặc chạm vào",
+  talkingSpeakOverIt: "Đang nói - cứ nói để ngắt lời",
   listening: "Đang nghe…",
+  microphoneMuted: "Đã tắt tiếng",
   end: "Kết thúc",
   questionsRemaining: "{remaining} trong tổng số {total} còn lại",
   startVoiceConversation: "Bắt đầu cuộc trò chuyện bằng giọng nói",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Xem video ở chế độ toàn màn hình",
   changePlaybackRate: "Thay đổi tốc độ phát",
   downloadAudio: "Tải âm thanh xuống",
+  muteMicrophone: "Tắt tiếng micrô",
 };

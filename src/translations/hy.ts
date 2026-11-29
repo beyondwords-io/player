@@ -31,7 +31,9 @@ export default {
   connecting: "Միացում…",
   cancel: "Չեղարկել",
   talkingSpeakOverOrTap: "Խոսում — խոսեք դրա վրա կամ հպեք",
+  talkingSpeakOverIt: "Խոսում է — խոսեք՝ ընդհատելու համար",
   listening: "Լսում է…",
+  microphoneMuted: "Խոսափողն անջատված է",
   end: "Վերջ",
   questionsRemaining: "Մնացել է {remaining}-ը {total}-ից",
   startVoiceConversation: "Սկսեք ձայնային խոսակցություն",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Լիաէկրան ռեժիմ",
   changePlaybackRate: "Փոխել նվագարկման արագությունը",
   downloadAudio: "Ներբեռնել աուդիոն",
+  muteMicrophone: "Անջատել խոսափողը",
 };

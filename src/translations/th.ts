@@ -31,7 +31,9 @@ export default {
   connecting: "กำลังเชื่อมต่อ...",
   cancel: "ยกเลิก",
   talkingSpeakOverOrTap: "กำลังพูด — พูดทับมัน หรือแตะ",
+  talkingSpeakOverIt: "กำลังพูด — พูดแทรกได้เลย",
   listening: "กำลังฟัง...",
+  microphoneMuted: "ปิดเสียงอยู่",
   end: "สิ้นสุด",
   questionsRemaining: "เหลือ {remaining} จาก {total}",
   startVoiceConversation: "เริ่มการสนทนาด้วยเสียง",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "ดูวิดีโอแบบเต็มหน้าจอ",
   changePlaybackRate: "เปลี่ยนความเร็วในการเล่น",
   downloadAudio: "ดาวน์โหลดเสียง",
+  muteMicrophone: "ปิดเสียงไมโครโฟน",
 };

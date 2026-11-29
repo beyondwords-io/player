@@ -31,7 +31,9 @@ export default {
   connecting: "Kokangisa...",
   cancel: "Annuler",
   talkingSpeakOverOrTap: "Koloba — lobá likolo na yango, to finá",
+  talkingSpeakOverIt: "Koloba — lobá mpo na kokata maloba",
   listening: "Koyoka...",
+  microphoneMuted: "Micro ekangami",
   end: "Suka",
   questionsRemaining: "{remaining} ya {total} etikali",
   startVoiceConversation: "Bandá kosolola na mongongo",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Tiá video na écran mobimba",
   changePlaybackRate: "Bongolá vitesse ya kobeta",
   downloadAudio: "Telechargé audio",
+  muteMicrophone: "Kangá micro",
 };

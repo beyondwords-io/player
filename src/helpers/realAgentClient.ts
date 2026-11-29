@@ -44,8 +44,15 @@ import {
 // - There is no client-side interrupt in the SDK: in a call the reader speaks
 //   over the agent (server VAD). canInterrupt tells the panel not to offer a
 //   tap-to-interrupt, and interrupt() only stops the local text reveal.
+// - Muting turns the reader's mic off (over WebRTC, LiveKit disables the track
+//   and tells the server) without leaving the call. The SDK reports a failed
+//   mute only through onError, so a failure takes the muted state back off:
+//   the panel never claims the mic is off when it may be live.
 
 const SILENCE_TIMEOUT_MS = 30_000;
+
+// What the SDK passes to onError when it could not change the mic's state.
+const MUTE_FAILED = "Failed to set input muted state";
 
 interface AgentConversation {
   endSession?: () => Promise<void> | void;
@@ -68,6 +75,7 @@ interface RealAgentClientOptions {
   dynamicVariables?: () => Record<string, unknown>;
   loadSdk?: () => Promise<ElevenLabsAgentSdk>;
   silenceTimeoutMs?: number;
+  mutedSilenceTimeoutMs?: number;
 }
 
 class RealAgentClient implements AgentClient {
@@ -79,6 +87,7 @@ class RealAgentClient implements AgentClient {
   dynamicVariables: (() => Record<string, unknown>) | undefined;
   loadSdk: () => Promise<ElevenLabsAgentSdk>;
   silenceTimeoutMs: number;
+  mutedSilenceTimeoutMs: number;
   canInterrupt = false;
 
   state: AgentState;
@@ -98,7 +107,7 @@ class RealAgentClient implements AgentClient {
   #greetingOverrideSent = false;
   #greetingOverrideRejected = false;
 
-  constructor({ agentId, authClient, authProvider, sessionConfig, dynamicVariables, loadSdk, silenceTimeoutMs }: RealAgentClientOptions = {}) {
+  constructor({ agentId, authClient, authProvider, sessionConfig, dynamicVariables, loadSdk, silenceTimeoutMs, mutedSilenceTimeoutMs }: RealAgentClientOptions = {}) {
     this.agentId = agentId;
     this.authClient = authClient;
     this.authProvider = authProvider;
@@ -111,7 +120,12 @@ class RealAgentClient implements AgentClient {
       ?? (typeof window !== "undefined" && (window as { __agentSilenceTimeoutMs?: number }).__agentSilenceTimeoutMs)
       ?? SILENCE_TIMEOUT_MS;
 
-    this.state = { kind: "none", status: "idle", muted: false, thread: [], announced: "" };
+    // Muting says "I'm here, just not talking", so a muted call is given
+    // longer before it counts as abandoned. Derived from the silence timeout
+    // so the behaviour suite's window hook shortens both.
+    this.mutedSilenceTimeoutMs = mutedSilenceTimeoutMs ?? this.silenceTimeoutMs * 2;
+
+    this.state ={ kind: "none", status: "idle", muted: false, thread: [], announced: "" };
     this.store = writable(this.state);
     this.silenceTimer = null;
   }
@@ -163,6 +177,11 @@ class RealAgentClient implements AgentClient {
       }
 
       this.#conversation = conversation;
+
+      // The SDK reports "connected" before it hands the conversation back, so
+      // a mute made in that gap (or while connecting) only reached our state.
+      if (!textOnly && this.state.muted) { conversation.setMicMuted?.(true); }
+
       this.#flushQueued();
     } catch (error) {
       if (epoch !== this.#epoch) { return; }
@@ -230,6 +249,7 @@ class RealAgentClient implements AgentClient {
     if (this.state.kind === "voice") { this.#armSilenceTimer(); }
   }
 
+  // Only a call has a mic: the SDK's text conversation throws on this.
   setMicMuted(muted: boolean): void {
     if (this.state.kind !== "voice") { return; }
 
@@ -333,7 +353,10 @@ class RealAgentClient implements AgentClient {
       onAgentToolResponse: guarded((event) => this.#handleAgentToolResponse(event)),
       onAgentResponseCorrection: guarded((event) => this.#handleCorrection(event)),
       onDisconnect: guarded((details) => this.#handleDisconnected(details)),
-      onError: (message, context) => console.warn(`BeyondWords.Player agent error: ${message}`, context),
+      onError: (message, context) => {
+        console.warn(`BeyondWords.Player agent error: ${message}`, context);
+        if (epoch === this.#epoch && message === MUTE_FAILED) { this.#handleMuteFailed(); }
+      },
     };
   }
 
@@ -371,6 +394,16 @@ class RealAgentClient implements AgentClient {
     if (entries.length === 0) { return {}; }
 
     return { dynamicVariables: Object.fromEntries(entries) };
+  }
+
+  // We can't tell which way the mic was left, so assume the worse case for the
+  // reader: it may be live. Unmuted is what the panel then shows.
+  #handleMuteFailed() {
+    if (this.state.kind !== "voice" || !this.state.muted) { return; }
+
+    this.state.muted = false;
+    this.#notify();
+    this.#armSilenceTimer();
   }
 
   #handleStatusChange(status) {
@@ -720,7 +753,8 @@ class RealAgentClient implements AgentClient {
   }
 
   // Voice minutes only count while a call is live, so an idle call hangs up
-  // by itself. Anything the reader does re-arms it.
+  // by itself. Anything the reader does re-arms it. Muted time is still live
+  // time, so a muted call hangs up too, just later.
   #armSilenceTimer() {
     this.#disarmSilenceTimer();
     if (this.state.kind !== "voice" || this.state.status !== "listening") { return; }
@@ -729,7 +763,7 @@ class RealAgentClient implements AgentClient {
     this.silenceTimer = setTimeout(() => {
       if (epoch !== this.#epoch) { return; }
       this.endSession("silence");
-    }, this.silenceTimeoutMs);
+    }, this.state.muted ? this.mutedSilenceTimeoutMs : this.silenceTimeoutMs);
   }
 
   #disarmSilenceTimer() {

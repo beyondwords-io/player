@@ -31,7 +31,9 @@ export default {
   connecting: "Qoşulur...",
   cancel: "Ləğv et",
   talkingSpeakOverOrTap: "Danışmaq — onun üzərində danışın və ya vurun",
+  talkingSpeakOverIt: "Danışır — sözünü kəsmək üçün danışın",
   listening: "Dinlənir...",
+  microphoneMuted: "Səssiz",
   end: "Son",
   questionsRemaining: "{total} ədəddən {remaining} qalıb",
   startVoiceConversation: "Səsli söhbətə başlayın",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Videonu tam ekran edin",
   changePlaybackRate: "Oxutma sürətini dəyişdirin",
   downloadAudio: "Audionu endirin",
+  muteMicrophone: "Mikrofonu səssiz edin",
 };

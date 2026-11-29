@@ -31,7 +31,9 @@ export default {
   connecting: "מתחבר...",
   cancel: "בטל",
   talkingSpeakOverOrTap: "מדבר - דבר על זה, או הקש",
+  talkingSpeakOverIt: "מדבר - דבר כדי לקטוע",
   listening: "מקשיב...",
+  microphoneMuted: "מושתק",
   end: "סוף",
   questionsRemaining: "נותרו {remaining} מתוך {total}",
   startVoiceConversation: "התחל שיחה קולית",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "הצגת הסרטון במסך מלא",
   changePlaybackRate: "שינוי מהירות ההפעלה",
   downloadAudio: "הורדת האודיו",
+  muteMicrophone: "השתקת המיקרופון",
 };

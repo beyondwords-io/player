@@ -31,7 +31,9 @@ export default {
   connecting: "Ansluter...",
   cancel: "Avbryt",
   talkingSpeakOverOrTap: "Pratar – prata över det eller tryck",
+  talkingSpeakOverIt: "Pratar – prata för att avbryta",
   listening: "Lyssnar...",
+  microphoneMuted: "Ljud av",
   end: "Slut",
   questionsRemaining: "{remaining} av {total} kvar",
   startVoiceConversation: "Starta en röstkonversation",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Visa videon i helskärm",
   changePlaybackRate: "Ändra uppspelningshastighet",
   downloadAudio: "Ladda ned ljud",
+  muteMicrophone: "Stäng av mikrofonen",
 };

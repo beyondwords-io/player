@@ -31,7 +31,9 @@ export default {
   connecting: "در حال اتصال…",
   cancel: "لغو کنید",
   talkingSpeakOverOrTap: "صحبت کردن - روی آن صحبت کنید یا ضربه بزنید",
+  talkingSpeakOverIt: "در حال صحبت - برای قطع حرفش صحبت کنید",
   listening: "گوش دادن…",
+  microphoneMuted: "بی‌صدا",
   end: "پایان",
   questionsRemaining: "{remaining} از {total} باقی مانده است",
   startVoiceConversation: "مکالمه صوتی را شروع کنید",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "نمایش ویدیو در حالت تمام‌صفحه",
   changePlaybackRate: "تغییر سرعت پخش",
   downloadAudio: "دانلود فایل صوتی",
+  muteMicrophone: "بی‌صدا کردن میکروفون",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "Notiek savienojuma izveide…",
   cancel: "Atcelt",
   talkingSpeakOverOrTap: "Runāšana — runājiet pāri vai pieskarieties",
+  talkingSpeakOverIt: "Runāšana — runājiet, lai pārtrauktu",
   listening: "Klausās…",
+  microphoneMuted: "Skaņa izslēgta",
   end: "Beigas",
   questionsRemaining: "Atlikuši {remaining} no {total}",
   startVoiceConversation: "Sāciet balss sarunu",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Pilnekrāna režīms",
   changePlaybackRate: "Mainīt atskaņošanas ātrumu",
   downloadAudio: "Lejupielādēt audio",
+  muteMicrophone: "Izslēgt mikrofona skaņu",
 };

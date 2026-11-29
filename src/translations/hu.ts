@@ -31,7 +31,9 @@ export default {
   connecting: "Csatlakozás…",
   cancel: "Mégse",
   talkingSpeakOverOrTap: "Beszélgetés – beszéljen rajta, vagy koppintson rá",
+  talkingSpeakOverIt: "Beszél – szóljon közbe",
   listening: "Hallgatás…",
+  microphoneMuted: "Némítva",
   end: "Vége",
   questionsRemaining: "{remaining}/{total} maradt",
   startVoiceConversation: "Hangos beszélgetés indítása",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Teljes képernyő",
   changePlaybackRate: "Lejátszási sebesség módosítása",
   downloadAudio: "Hanganyag letöltése",
+  muteMicrophone: "Mikrofon némítása",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "接続中…",
   cancel: "キャンセル",
   talkingSpeakOverOrTap: "話す — 話しかけるか、タップします",
+  talkingSpeakOverIt: "話しています — 話しかけると割り込めます",
   listening: "聞いています…",
+  microphoneMuted: "ミュート中",
   end: "終了",
   questionsRemaining: "{total}中{remaining}が残っています",
   startVoiceConversation: "音声会話を開始する",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "動画を全画面表示",
   changePlaybackRate: "再生速度を変更",
   downloadAudio: "音声をダウンロード",
+  muteMicrophone: "マイクをミュート",
 };

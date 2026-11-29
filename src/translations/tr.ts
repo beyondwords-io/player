@@ -31,7 +31,9 @@ export default {
   connecting: "Bağlanıyor…",
   cancel: "İptal",
   talkingSpeakOverOrTap: "Konuşma — bunun üzerine konuşun veya dokunun",
+  talkingSpeakOverIt: "Konuşuyor — araya girmek için konuşun",
   listening: "Dinleniyor…",
+  microphoneMuted: "Sesi kapalı",
   end: "Bitiş",
   questionsRemaining: "{total} / {remaining} kaldı",
   startVoiceConversation: "Sesli görüşme başlatın",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Videoyu tam ekran yap",
   changePlaybackRate: "Oynatma hızını değiştir",
   downloadAudio: "Sesi indir",
+  muteMicrophone: "Mikrofonun sesini kapat",
 };

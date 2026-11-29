@@ -31,7 +31,9 @@ export default {
   connecting: "Kulumikiza...",
   cancel: "Letsani",
   talkingSpeakOverOrTap: "Kulankhula - lankhulani, kapena dinani",
+  talkingSpeakOverIt: "Kulankhula - lankhulani kuti musokoneze",
   listening: "Kumvetsera…",
+  microphoneMuted: "Maikolofoni yazimitsidwa",
   end: "Mapeto",
   questionsRemaining: "{remaining} mwa {total} atsala",
   startVoiceConversation: "Yambitsani kucheza ndi mawu",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Onetsani kanema pa sikirini yonse",
   changePlaybackRate: "Sinthani liwiro loyimba",
   downloadAudio: "Tsitsani mawu",
+  muteMicrophone: "Zimitsani maikolofoni",
 };

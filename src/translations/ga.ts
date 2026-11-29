@@ -31,7 +31,9 @@ export default {
   connecting: "Ag nascadh…",
   cancel: "Cealaigh",
   talkingSpeakOverOrTap: "Ag caint - labhair os a chionn, nó tapáil",
+  talkingSpeakOverIt: "Ag caint - labhair chun cur isteach air",
   listening: "Ag éisteacht…",
+  microphoneMuted: "Balbhaithe",
   end: "Deireadh",
   questionsRemaining: "{remaining} de {total} fágtha",
   startVoiceConversation: "Cuir tús le comhrá gutha",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Lánscáileán",
   changePlaybackRate: "Athraigh luas na hathsheinme",
   downloadAudio: "Íoslódáil an fhuaim",
+  muteMicrophone: "Balbhaigh an micreafón",
 };

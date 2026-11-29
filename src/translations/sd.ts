@@ -31,7 +31,9 @@ export default {
   connecting: "ڳنڍي رهيو آهي…",
   cancel: "منسوخ ڪريو",
   talkingSpeakOverOrTap: "ڳالهائڻ - ان تي ڳالهايو، يا ٽيپ ڪريو",
+  talkingSpeakOverIt: "ڳالهائي رهيو آهي - روڪڻ لاءِ ڳالهايو",
   listening: "ٻڌي رهيو آهي…",
+  microphoneMuted: "خاموش",
   end: "پڄاڻي",
   questionsRemaining: "{remaining} مان {total} ڇڏي ويو",
   startVoiceConversation: "هڪ آواز گفتگو شروع ڪريو",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "وڊيو فل اسڪرين ۾ ڏسو",
   changePlaybackRate: "پلي بيڪ جي رفتار تبديل ڪريو",
   downloadAudio: "آڊيو ڊائونلوڊ ڪريو",
+  muteMicrophone: "مائڪروفون خاموش ڪريو",
 };

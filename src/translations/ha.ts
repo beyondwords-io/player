@@ -31,7 +31,9 @@ export default {
   connecting: "Ana haɗawa…",
   cancel: "Soke",
   talkingSpeakOverOrTap: "Yin magana - magana a kai, ko matsa",
+  talkingSpeakOverIt: "Yana magana - yi magana don katse shi",
   listening: "Ana saurare…",
+  microphoneMuted: "An kashe makirufo",
   end: "Ƙarshe",
   questionsRemaining: "{remaining} na {total} hagu",
   startVoiceConversation: "Fara tattaunawar murya",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Nuna bidiyo a cikakken allo",
   changePlaybackRate: "Canza saurin kunnawa",
   downloadAudio: "Sauke sauti",
+  muteMicrophone: "Kashe makirufo",
 };

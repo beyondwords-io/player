@@ -31,7 +31,9 @@ export default {
   connecting: "Pripája sa…",
   cancel: "Zrušiť",
   talkingSpeakOverOrTap: "Talking — hovorte cez to alebo klepnite",
+  talkingSpeakOverIt: "Hovorí – môžete ho prerušiť hlasom",
   listening: "Počúvanie…",
+  microphoneMuted: "Stlmené",
   end: "Koniec",
   questionsRemaining: "Zostáva {remaining} z {total}",
   startVoiceConversation: "Začnite hlasovú konverzáciu",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Celá obrazovka",
   changePlaybackRate: "Zmeniť rýchlosť prehrávania",
   downloadAudio: "Stiahnuť audio",
+  muteMicrophone: "Stlmiť mikrofón",
 };

@@ -31,7 +31,9 @@ export default {
   connecting: "منسلک ہو رہا ہے…",
   cancel: "منسوخ کریں۔",
   talkingSpeakOverOrTap: "بات کرنا — اس پر بولیں، یا تھپتھپائیں۔",
+  talkingSpeakOverIt: "بول رہا ہے — بات کاٹنے کے لیے بولیں",
   listening: "سن رہا ہے…",
+  microphoneMuted: "خاموش",
   end: "ختم",
   questionsRemaining: "{total} میں سے {remaining} باقی ہے۔",
   startVoiceConversation: "صوتی گفتگو شروع کریں۔",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "ویڈیو فل اسکرین کریں",
   changePlaybackRate: "پلے بیک کی رفتار تبدیل کریں",
   downloadAudio: "آڈیو ڈاؤن لوڈ کریں",
+  muteMicrophone: "مائیکروفون خاموش کریں",
 };

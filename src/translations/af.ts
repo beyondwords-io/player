@@ -31,7 +31,9 @@ export default {
   connecting: "Koppel tans …",
   cancel: "Kanselleer",
   talkingSpeakOverOrTap: "Praat — praat daaroor, of tik",
+  talkingSpeakOverIt: "Praat tans — praat gerus tussenin",
   listening: "Luister tans …",
+  microphoneMuted: "Gedemp",
   end: "Einde",
   questionsRemaining: "{remaining} van {total} oor",
   startVoiceConversation: "Begin 'n stemgesprek",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Maak video volskerm",
   changePlaybackRate: "Verander terugspeelspoed",
   downloadAudio: "Laai oudio af",
+  muteMicrophone: "Demp mikrofoon",
 };

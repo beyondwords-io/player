@@ -31,7 +31,9 @@ export default {
   connecting: "Menyambung…",
   cancel: "Batal",
   talkingSpeakOverOrTap: "Bercakap — bercakap mengenainya, atau ketik",
+  talkingSpeakOverIt: "Bercakap — bercakap untuk mencelah",
   listening: "Mendengar…",
+  microphoneMuted: "Diredam",
   end: "tamat",
   questionsRemaining: "{remaining} daripada {total} tinggal",
   startVoiceConversation: "Mulakan perbualan suara",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Paparkan video dalam skrin penuh",
   changePlaybackRate: "Tukar kelajuan main balik",
   downloadAudio: "Muat turun audio",
+  muteMicrophone: "Redamkan mikrofon",
 };

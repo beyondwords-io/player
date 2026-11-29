@@ -31,7 +31,9 @@ export default {
   connecting: "সংযোগ করা হচ্ছে...",
   cancel: "বাতিল করুন",
   talkingSpeakOverOrTap: "কথা বলা - এটির উপর কথা বলুন বা আলতো চাপুন",
+  talkingSpeakOverIt: "কথা বলছে - মাঝখানে কথা বলতে পারেন",
   listening: "শোনা হচ্ছে...",
+  microphoneMuted: "মিউট করা আছে",
   end: "শেষ",
   questionsRemaining: "{total} এর মধ্যে {remaining} বাকি",
   startVoiceConversation: "একটি ভয়েস কথোপকথন শুরু করুন",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "ভিডিও ফুল স্ক্রিন করুন",
   changePlaybackRate: "প্লেব্যাকের গতি পরিবর্তন করুন",
   downloadAudio: "অডিও ডাউনলোড করুন",
+  muteMicrophone: "মাইক্রোফোন মিউট করুন",
 };

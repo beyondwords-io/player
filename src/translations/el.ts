@@ -31,7 +31,9 @@ export default {
   connecting: "Σύνδεση…",
   cancel: "Ακύρωση",
   talkingSpeakOverOrTap: "Μιλώντας — μιλήστε πάνω του ή πατήστε",
+  talkingSpeakOverIt: "Μιλάει — μιλήστε για να το διακόψετε",
   listening: "Ακούγοντας…",
+  microphoneMuted: "Σε σίγαση",
   end: "Τέλος",
   questionsRemaining: "Απομένουν {remaining} από {total}",
   startVoiceConversation: "Ξεκινήστε μια φωνητική συνομιλία",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Πλήρης οθόνη",
   changePlaybackRate: "Αλλαγή ταχύτητας αναπαραγωγής",
   downloadAudio: "Λήψη ήχου",
+  muteMicrophone: "Σίγαση μικροφώνου",
 };

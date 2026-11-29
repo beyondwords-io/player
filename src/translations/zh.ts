@@ -31,7 +31,9 @@ export default {
   connecting: "正在连接…",
   cancel: "取消",
   talkingSpeakOverOrTap: "说话 - 说话，或点击",
+  talkingSpeakOverIt: "正在说话——开口即可打断",
   listening: "正在听……",
+  microphoneMuted: "已静音",
   end: "结束",
   questionsRemaining: "剩余 {remaining} 共 {total}",
   startVoiceConversation: "开始语音对话",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "全屏观看视频",
   changePlaybackRate: "调整播放速度",
   downloadAudio: "下载音频",
+  muteMicrophone: "将麦克风静音",
 };

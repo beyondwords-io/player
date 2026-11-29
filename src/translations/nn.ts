@@ -31,7 +31,9 @@ export default {
   connecting: "Kobler til …",
   cancel: "Avbryt",
   talkingSpeakOverOrTap: "Snakker – snakk over det, eller trykk",
+  talkingSpeakOverIt: "Snakkar – snakk for å avbryte",
   listening: "Lytter …",
+  microphoneMuted: "Dempa",
   end: "Slutt",
   questionsRemaining: "{remaining} av {total} igjen",
   startVoiceConversation: "Start en talesamtale",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Vis videoen i fullskjerm",
   changePlaybackRate: "Endre avspelingshastigheita",
   downloadAudio: "Last ned lyd",
+  muteMicrophone: "Demp mikrofonen",
 };

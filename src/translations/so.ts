@@ -31,7 +31,9 @@ export default {
   connecting: "Isku xidhka…",
   cancel: "Jooji",
   talkingSpeakOverOrTap: "Ka hadalka - ka hadal, ama taabo",
+  talkingSpeakOverIt: "Wuu hadlayaa - hadal si aad u joojiso",
   listening: "Dhagaysi…",
+  microphoneMuted: "Aamusan",
   end: "Dhammaad",
   questionsRemaining: "{remaining} of {total} tagay",
   startVoiceConversation: "Bilow wada hadal cod ah",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Muuqaalka shaashad buuxda ka dhig",
   changePlaybackRate: "Beddel xawaaraha ciyaarista",
   downloadAudio: "Soo deji codka",
+  muteMicrophone: "Aamusi makarafoonka",
 };

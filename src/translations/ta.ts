@@ -31,7 +31,9 @@ export default {
   connecting: "இணைக்கிறது…",
   cancel: "ரத்து செய்",
   talkingSpeakOverOrTap: "பேசுதல் - அதன் மேல் பேசவும் அல்லது தட்டவும்",
+  talkingSpeakOverIt: "பேசுகிறது - குறுக்கிட பேசவும்",
   listening: "கேட்கிறது…",
+  microphoneMuted: "மியூட் செய்யப்பட்டது",
   end: "முடிவு",
   questionsRemaining: "{remaining} / {total} மீதமுள்ளது",
   startVoiceConversation: "குரல் உரையாடலைத் தொடங்கவும்",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "வீடியோவை முழுத்திரையில் காட்டு",
   changePlaybackRate: "பிளேபேக் வேகத்தை மாற்று",
   downloadAudio: "ஆடியோவைப் பதிவிறக்கு",
+  muteMicrophone: "மைக்ரோஃபோனை மியூட் செய்",
 };

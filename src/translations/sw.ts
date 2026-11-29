@@ -31,7 +31,9 @@ export default {
   connecting: "Inaunganisha...",
   cancel: "Ghairi",
   talkingSpeakOverOrTap: "Kuzungumza - kuongea juu yake, au gonga",
+  talkingSpeakOverIt: "Inazungumza - zungumza ili kuikatiza",
   listening: "Inasikiliza...",
+  microphoneMuted: "Imenyamazishwa",
   end: "Mwisho",
   questionsRemaining: "{remaining} kati ya {total} zimesalia",
   startVoiceConversation: "Anzisha mazungumzo ya sauti",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "Onyesha video kwenye skrini nzima",
   changePlaybackRate: "Badilisha kasi ya kucheza",
   downloadAudio: "Pakua sauti",
+  muteMicrophone: "Nyamazisha maikrofoni",
 };

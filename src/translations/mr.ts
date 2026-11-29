@@ -31,7 +31,9 @@ export default {
   connecting: "कनेक्ट करत आहे...",
   cancel: "रद्द करा",
   talkingSpeakOverOrTap: "बोलणे — त्यावर बोला किंवा टॅप करा",
+  talkingSpeakOverIt: "बोलत आहे — व्यत्यय आणण्यासाठी बोला",
   listening: "ऐकत आहे...",
+  microphoneMuted: "म्यूट केले",
   end: "शेवट",
   questionsRemaining: "{total} पैकी {remaining} बाकी",
   startVoiceConversation: "व्हॉइस संभाषण सुरू करा",
@@ -63,4 +65,5 @@ export default {
   maximizeVideo: "व्हिडिओ पूर्ण स्क्रीन करा",
   changePlaybackRate: "प्लेबॅक गती बदला",
   downloadAudio: "ऑडिओ डाउनलोड करा",
+  muteMicrophone: "मायक्रोफोन म्यूट करा",
 };
