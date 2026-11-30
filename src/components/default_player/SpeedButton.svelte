@@ -100,7 +100,7 @@
   }
 
   .speed-button span {
-    font-size: 11px;
+    font-size: calc(11em / 16);
     font-weight: 500;
     cursor: pointer;
   }

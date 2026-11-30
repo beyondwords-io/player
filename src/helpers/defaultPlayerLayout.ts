@@ -58,6 +58,23 @@ const DEFAULT_PLAYER_LAYOUT_MEASUREMENTS: DefaultPlayerLayoutMeasurements = {
   tierLock: 32,
 };
 
+// The parts of the bar that are text grow with the reader's font size; the
+// icons and gaps do not. The chat label is measured from the rendered font, so
+// it is left alone here.
+const TEXT_MEASUREMENTS = ["centredColumn", "chip", "speed", "stackedColumn"] as const;
+
+const scaleTextMeasurements = (
+  measurements: DefaultPlayerLayoutMeasurements,
+  scale: number,
+): DefaultPlayerLayoutMeasurements => {
+  if (!(scale > 0) || scale === 1) { return measurements; }
+
+  const scaled = { ...measurements };
+  for (const key of TEXT_MEASUREMENTS) { scaled[key] = measurements[key] * scale; }
+
+  return scaled;
+};
+
 const widthNeededForDefaultPlayerLayout = (
   plan: DefaultPlayerLayout,
   { availability, centredTrack, measurements: m }: Omit<DefaultPlayerLayoutInput, "availableWidth">
@@ -120,6 +137,7 @@ const planDefaultPlayerLayout = (input: DefaultPlayerLayoutInput): DefaultPlayer
 export default planDefaultPlayerLayout;
 export {
   DEFAULT_PLAYER_LAYOUT_MEASUREMENTS,
+  scaleTextMeasurements,
   widthNeededForDefaultPlayerLayout,
 };
 export type {

@@ -261,15 +261,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
     flex-shrink: 0;
     padding: 0;
     margin: 0;
     border-width: 1px;
     border-style: solid;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: calc(13em / 16);
     cursor: pointer;
   }
 
@@ -298,7 +298,7 @@
     padding: 4px 0;
     border: none;
     background: none;
-    font-size: 13px;
+    font-size: calc(13em / 16);
   }
 
   .input::placeholder {
@@ -345,13 +345,13 @@
 
   .counter {
     flex-shrink: 0;
-    font-size: 10px;
+    font-size: calc(10em / 16);
     white-space: nowrap;
   }
 
   .strip-label {
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: calc(13em / 16);
   }
 
   .strip-grow {
@@ -364,7 +364,7 @@
     margin: 0;
     border: none;
     background: none;
-    font-size: 13px;
+    font-size: calc(13em / 16);
     text-align: left;
     cursor: pointer;
   }
@@ -383,7 +383,7 @@
     border-style: solid;
     border-radius: 9999px;
     background: transparent;
-    font-size: 12px;
+    font-size: calc(12em / 16);
     font-weight: 500;
     cursor: pointer;
   }
@@ -436,12 +436,12 @@
   .spent-copy {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(12em / 16);
   }
 
   .subscribe {
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: calc(11em / 16);
     font-weight: 500;
     text-decoration: none;
     border-bottom-width: 1px;
