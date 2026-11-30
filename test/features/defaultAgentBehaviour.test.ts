@@ -361,6 +361,7 @@ test("default player translation behaviour localizes the agent copy", async ({ p
       playerStyle: "default",
       playerLanguage: "fr",
       embedMode: "audio-agent",
+      agentId: "agent_test",
       content: [{ title: "Un article", audio }],
       shortcuts: ["Que s'est-il passé ?"],
     });
@@ -438,18 +439,13 @@ test("default player live agent behaviour", async ({ page }) => {
     };
   });
 
-  // Without an agentId the player does not invent a local conversation or
-  // touch the SDK.
+  // Without an agentId there is no agent to talk to, so there is no chat at
+  // all, and nothing touches the SDK or the auth service.
   await openPanel(page, { embedMode: "audio-agent", agentId: undefined });
-  const input = page.locator(".default-player .composer input").first();
-  await input.click();
-  await input.type("Anyone there?");
-  await input.press("Enter");
-  await page.waitForTimeout(400);
-
+  expect(await page.locator(".default-player .chat-button").count(), "no agentId, no Chat").toEqual(0);
+  expect(await page.locator(".default-player .composer").count(), "no agentId, no composer").toEqual(0);
   expect(await page.evaluate(() => window.__sdkLog), "no agentId, no SDK").toEqual([]);
   expect(authRequests, "no agentId, no auth request").toEqual([]);
-  expect((await panelState(page)).thread, "no agentId, no placeholder answer").toEqual([]);
 
   // With one, opening the panel still connects nothing; the first typed send
   // asks the auth service for a text credential and starts a session carrying
@@ -726,6 +722,197 @@ test("default player agent without content across page changes", async ({ page }
   await set({ sourceUrl: "https://publisher.example/" });
   await page.locator(".default-player .composer input").first().click({ timeout: 2000 });
   expect(await state(), "and back home, still usable").toEqual(onHome);
+});
+
+test("default player falls back to audio when the project's agent is off", async ({ page }) => {
+  await stubAuthService(page);
+
+  const settings = {
+    theme: "light", player_style: "default", embed_mode: "audio-agent", widget_embed_mode: "auto", widget_style: "none",
+    variants: ["article"], intros_outros: [], radius: 8, title_enabled: false, logo_icon_enabled: true, skip_button_style: "auto",
+    analytics_enabled: false, agent_voice_enabled: true, agent_shortcuts: [], agent_placeholder: null,
+  };
+  const project = (agentId, overrides = {}) => ({
+    language: "en",
+    content: [],
+    playlist: null,
+    ads: [],
+    continuous_playback_content_id: null,
+    settings: { ...settings, ...overrides },
+    video_settings: { logo_image_position: "top-right" },
+    conversational_agent: { elevenlabs_agent_id: agentId, name: null },
+    access_tier: { slug: "anonymous", player_agent: { questions_limit: null, seconds_limit: null } },
+  });
+  const article = (agentId, overrides = {}) => ({
+    ...project(agentId, overrides),
+    content: [{ id: "7f1c2a9e-3b4d-4e5f-8a6b-1c2d3e4f5a6b", title: "An article", audio: [{ id: 1, url: "https://example.com/a.mp3", content_type: "audio/mpeg", duration: 60000 }], video: [], segments: [] }],
+  });
+
+  // Each page of the publisher's site is a source URL with its own answer.
+  const pages = {
+    "agent-on": article("agent_kit"),
+    "agent-off": article(null),
+    "agent-only-off": article(null, { embed_mode: "agent" }),
+    // An item with no media: nothing to play, or, with title-only access, the
+    // publisher's offer instead of the audio.
+    "agent-only-off-no-media": { ...article(null, { embed_mode: "agent" }), content: [{ id: "8a2d3b0f-4c5e-4f60-9b7c-2d3e4f5a6b7c", title: "An article", audio: [], video: [], segments: [] }] },
+    "agent-only-off-locked": {
+      ...article(null, { embed_mode: "agent" }),
+      content: [{ id: "8a2d3b0f-4c5e-4f60-9b7c-2d3e4f5a6b7c", title: "An article", duration: 60000, audio: [], video: [], segments: [] }],
+      access_tier: { slug: "anonymous", segment_limit: 0, cta_text: "Subscribe to listen", cta_url: "https://publisher.example/subscribe", player_agent: { questions_limit: null, seconds_limit: null } },
+    },
+    "widget-agent-on": article("agent_kit", { widget_style: "default", widget_position: "auto", widget_embed_mode: "agent" }),
+    "widget-agent-off": article(null, { widget_style: "default", widget_position: "auto", widget_embed_mode: "agent" }),
+  };
+  let slow = null;
+
+  await page.route("https://api.beyondwords.io/v1/projects/54178/player/**", async (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname.replace("/v1/projects/54178/player/", ""));
+    if (path === "by_identifiers/[]") {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(project(null, { embed_mode: "agent" })) });
+      return;
+    }
+
+    const key = Object.keys(pages).find((name) => path.endsWith(`/${name}`));
+    if (path.endsWith("/slow")) { await new Promise((resolve) => { slow = resolve; }); }
+    const body = path.endsWith("/slow") ? pages["agent-on"] : pages[key];
+    await route.fulfill({ status: body ? 200 : 404, contentType: "application/json", body: JSON.stringify(body || {}) });
+  });
+
+  await page.goto("http://localhost:8000");
+  await waitForStylesToLoad(page);
+
+  const state = async () => await page.evaluate(() => {
+    const player = document.querySelector(".beyondwords-player .default-player");
+    const skeleton = document.querySelector(".beyondwords-player .skeleton-bar");
+    if (!player) { return skeleton ? { skeleton: true, skeletonChat: !!skeleton.querySelector(".chat-block") } : "nothing"; }
+
+    return {
+      bar: !!player.querySelector(".bar"),
+      chat: !!player.querySelector(".chat-button"),
+      agentOnly: !!player.querySelector(".agent-header"),
+      panel: !!player.querySelector(".composer"),
+    };
+  });
+
+  const create = async (props) => {
+    await page.evaluate((props) => {
+      BeyondWords.Player.destroyAll();
+      new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, ...props });
+    }, props);
+    await page.waitForTimeout(600);
+  };
+
+  const go = async (name) => {
+    await page.evaluate((name) => { BeyondWords.Player.instances()[0].sourceUrl = `https://publisher.example/${name}`; }, name);
+    await page.waitForTimeout(600);
+  };
+
+  const audioOnly = { bar: true, chat: false, agentOnly: false, panel: false };
+
+  // The project's agent is off: its saved agent embed mode still arrives, but
+  // with no agent id, so the bar is audio only.
+  await create({ sourceUrl: "https://publisher.example/agent-off" });
+  expect(await state(), "audio-agent, agent off").toEqual(audioOnly);
+
+  // An agentId in the embed cannot switch it back on.
+  await create({ sourceUrl: "https://publisher.example/agent-off", agentId: "agent_embed" });
+  expect(await state(), "an embed's agentId, agent off").toEqual(audioOnly);
+  expect(await page.evaluate(() => BeyondWords.Player.instances()[0].agentClient.agentId), "no client for it").toEqual(undefined);
+
+  // The agent-only embed mode falls back to the audio bar where there is
+  // audio, whether the project or the embed asked for it...
+  await create({ sourceUrl: "https://publisher.example/agent-only-off" });
+  expect(await state(), "agent mode from the project, agent off").toEqual(audioOnly);
+
+  await create({ sourceUrl: "https://publisher.example/agent-off", embedMode: "agent" });
+  expect(await state(), "agent mode from the embed, agent off").toEqual(audioOnly);
+
+  // ...and shows nothing where there is nothing to play: no content, or an
+  // item with no media. A reader who may not play the audio yet still gets
+  // the publisher's offer.
+  await create({ sourceUrl: "https://publisher.example/missing", embedMode: "agent" });
+  expect(await state(), "agent mode, no content, agent off").toEqual("nothing");
+
+  await create({ sourceUrl: "https://publisher.example/agent-only-off-no-media" });
+  expect(await state(), "agent mode, no media, agent off").toEqual("nothing");
+
+  await create({ sourceUrl: "https://publisher.example/agent-only-off-locked" });
+  expect(await state(), "agent mode, title-only access, agent off").toEqual(audioOnly);
+  expect(await page.locator(".default-player .bar").textContent(), "the offer").toContain("Subscribe to listen");
+
+  // Moving between pages: an open chat closes when the agent goes, and comes
+  // back closed rather than springing open again.
+  await create({ sourceUrl: "https://publisher.example/agent-on" });
+  await page.locator(".default-player .chat-button").click();
+  await page.waitForTimeout(400);
+  expect(await state(), "agent on, chat open").toEqual({ bar: true, chat: true, agentOnly: false, panel: true });
+
+  await go("agent-off");
+  expect(await state(), "to a page with the agent off").toEqual(audioOnly);
+
+  await go("agent-on");
+  expect(await state(), "back to a page with the agent on").toEqual({ bar: true, chat: true, agentOnly: false, panel: false });
+
+  // While an article loads with nothing on screen (the first page, or after a
+  // page with no content), the skeleton holds a place for Chat only while the
+  // project's agent was last known to be on.
+  await page.evaluate(() => { BeyondWords.Player.destroyAll(); });
+  await page.evaluate(() => {
+    new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, playerStyle: "default", embedMode: "audio-agent", sourceUrl: "https://publisher.example/slow" });
+  });
+  await page.waitForTimeout(300);
+  expect(await state(), "loading, agent not yet known").toEqual({ skeleton: true, skeletonChat: true });
+  slow();
+  await page.waitForTimeout(600);
+
+  // An embed that switches the agent off holds no place for it either.
+  await page.evaluate(() => { BeyondWords.Player.destroyAll(); });
+  await page.evaluate(() => {
+    new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, playerStyle: "default", embedMode: "audio-agent", agentId: null, sourceUrl: "https://publisher.example/slow" });
+  });
+  await page.waitForTimeout(300);
+  expect(await state(), "loading, the embed switched the agent off").toEqual({ skeleton: true, skeletonChat: false });
+  slow();
+  await page.waitForTimeout(600);
+  expect(await state(), "loaded, the embed switched the agent off").toEqual(audioOnly);
+
+  await page.evaluate(() => { BeyondWords.Player.destroyAll(); });
+  await page.evaluate(() => {
+    new BeyondWords.Player({ target: ".beyondwords-player", projectId: 54178, playerStyle: "default", embedMode: "audio-agent", sourceUrl: "https://publisher.example/slow" });
+  });
+  await page.waitForTimeout(300);
+  slow();
+  await page.waitForTimeout(600);
+
+  await go("agent-off");
+  await go("missing");
+  expect(await state(), "a page with no content").toEqual("nothing");
+  await page.evaluate(() => { BeyondWords.Player.instances()[0].sourceUrl = "https://publisher.example/slow"; });
+  await page.waitForTimeout(300);
+  expect(await state(), "loading, agent last known off").toEqual({ skeleton: true, skeletonChat: false });
+  slow();
+  await page.waitForTimeout(600);
+  expect(await state(), "loaded, agent on").toEqual({ bar: true, chat: true, agentOnly: false, panel: false });
+
+  // The sticky widget follows the same rule, whatever its own embed mode.
+  const widget = async (name) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await create({ sourceUrl: `https://publisher.example/${name}` });
+    await page.evaluate(() => Object.assign(BeyondWords.Player.instances()[0], { playbackState: "playing", currentTime: 10, duration: 60 }));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator(".default-player.fixed")).toHaveCount(1);
+
+    const result = await page.evaluate(() => {
+      const fixed = document.querySelector(".default-player.fixed");
+      return { bar: !!fixed.querySelector(".bar"), agentOnly: !!fixed.querySelector(".agent-header"), chat: !!fixed.querySelector(".chat-button") };
+    });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    return result;
+  };
+
+  expect(await widget("widget-agent-on"), "agent widget, agent on").toEqual({ bar: false, agentOnly: true, chat: false });
+  expect(await widget("widget-agent-off"), "agent widget, agent off").toEqual({ bar: true, agentOnly: false, chat: false });
 });
 
 // How many distinct values a property takes over ~1s: 1 means it is not moving.

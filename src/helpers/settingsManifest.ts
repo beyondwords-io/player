@@ -145,7 +145,8 @@ const settingsManifest = [
   { key: "accessCtaText", group: "Access", control: "text", default: undefined, cleared: null, api: "access_tier.cta_text", appliesTo: "default" },
   { key: "accessCtaUrl", group: "Access", control: "text", default: undefined, cleared: null, api: "access_tier.cta_url", appliesTo: "default" },
 
-  { key: "embedMode", group: "Agent", control: "select", options: ["audio", "audio-agent", "agent"], default: "audio", api: "embed_mode", appliesTo: "default" },
+  { key: "embedMode", group: "Agent", control: "select", options: ["audio", "audio-agent", "agent"], default: "audio", api: "embed_mode", appliesTo: "default",
+    needs: "the project's agent (agentId) to be on; without it the player falls back to audio" },
   { key: "showAgentWithoutContent", group: "Agent", control: "select", options: bool, default: false, refetch: true, appliesTo: "default",
     needs: "a page with no BeyondWords content, and a project whose agent is on and offered in the widget" },
   { key: "agentId", group: "Agent", control: "text", default: undefined, cleared: null, api: "conversational_agent.elevenlabs_agent_id", appliesTo: "default",
@@ -176,7 +177,8 @@ const settingsManifest = [
   { key: "playlistToggle", group: "Playlist", control: "select", options: ["auto", "show", "hide"], default: "auto", needs: "playlist content" },
 
   { key: "widgetStyle", group: "Widget", control: "select", options: ["auto", ...playerStyles, "none"], default: "standard", api: "widget_style" },
-  { key: "widgetEmbedMode", group: "Widget", control: "select", options: ["auto", "audio", "audio-agent", "agent"], default: "auto", api: "widget_embed_mode", appliesTo: "default" },
+  { key: "widgetEmbedMode", group: "Widget", control: "select", options: ["auto", "audio", "audio-agent", "agent"], default: "auto", api: "widget_embed_mode", appliesTo: "default",
+    needs: "the project's agent (agentId) to be on; without it the widget falls back to audio" },
   { key: "widgetPosition", group: "Widget", control: "select", options: ["auto", "left", "center", "right"], default: "auto", api: "widget_position" },
   { key: "widgetWidth", group: "Widget", control: "select", options: ["auto", "400px", "30rem", "fit-content", "initial", "0"], default: "auto" },
   { key: "widgetMargin", group: "Widget", control: "select", options: ["16px", "32px", "32px 16px", "10px 20px 30px 40px"], default: "16px" },
