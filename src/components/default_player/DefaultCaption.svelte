@@ -51,12 +51,12 @@
      cut off. As inline text, a linked disclosure keeps its dotted underline
      on every line. */
   /* Sized like the text it holds, so wrapped lines sit as close as the text
-     does rather than at the player's full line height. */
+     does rather than at the player's full line height. A single line keeps
+     exactly the height it had before it could wrap. */
   .caption-left {
     flex: 1 1 auto;
     min-width: 0;
     font-size: calc(10em / 16);
-    line-height: 1.4;
   }
 
   .caption-text,

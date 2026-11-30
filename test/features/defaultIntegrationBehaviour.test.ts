@@ -591,6 +591,93 @@ test("default player API video alias behaviour", async ({ page }) => {
   });
 });
 
+// S-9197. The bar has to fit whatever it is given: once the planner has folded
+// everything else, the time folds into the slider rather than push Chat off
+// the edge. The AI-voice disclosure is a transparency notice, so it wraps
+// rather than being cut off. And the text follows the reader's own default
+// font size, set here the way the browser's font settings set it.
+test("default player narrow width and text size behaviour", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The reader's default font size is set through the Chrome DevTools Protocol.");
+
+  const cdp = await page.context().newCDPSession(page);
+  const disclosureText = "This article is narrated using an AI-generated voice.";
+
+  const check = async (font, width, playbackState) => await page.evaluate(async ([font, width, playbackState, audio, disclosureText]) => {
+    BeyondWords.Player.destroyAll();
+    const player = new BeyondWords.Player({ target: ".beyondwords-player" });
+    Object.assign(player, {
+      playerStyle: "default",
+      widgetStyle: "none",
+      embedMode: "audio-agent",
+      agentId: "agent_test",
+      disclosureText,
+      content: [{ title: "A reasonable length podcast title", audio }],
+      duration: 412,
+      currentTime: 65,
+      playbackState,
+    });
+    player.target.style.maxWidth = `${width}px`;
+
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    const bar = document.querySelector(".default-player .bar");
+    const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
+    const reach = Math.max(...[...bar.children].map((child) => child.getBoundingClientRect().right));
+
+    // How much of the disclosure is on screen, against the width its text
+    // needs on one line in its own font. An ellipsis or a clip would leave
+    // words off; wrapping only drops the space at each line break.
+    const disclosure = document.querySelector(".default-player .caption-text");
+    const style = getComputedStyle(disclosure);
+    const context = document.createElement("canvas").getContext("2d");
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    context.letterSpacing = style.letterSpacing;
+    const needed = context.measureText(disclosure.textContent).width;
+    const space = context.measureText(" ").width;
+    const lines = [...disclosure.getClientRects()];
+    const shown = lines.reduce((sum, rect) => sum + rect.width, 0) + space * (lines.length - 1);
+
+    const time = bar.querySelector(".time");
+    const size = (element) => element && parseFloat(getComputedStyle(element).fontSize);
+
+    return {
+      where: `${playbackState} at ${width}px with ${font}px text`,
+      fits: reach <= end + 0.5,
+      disclosureWhole: shown >= needed - 1.5,
+      disclosureLines: lines.length,
+      time: !!time,
+      timeSize: size(time),
+      captionSize: size(disclosure),
+      titleSize: size(bar.querySelector(".title")),
+    };
+  }, [font, width, playbackState, audio, disclosureText]);
+
+  for (const font of [16, 24, 32]) {
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: font, fixed: 13 } });
+    const scale = font / 16;
+
+    for (const width of [200, 254, 320, 480]) {
+      for (const playbackState of ["stopped", "playing"]) {
+        const result = await check(font, width, playbackState);
+
+        expect(result.fits, `the bar fits: ${result.where}`).toEqual(true);
+        expect(result.disclosureWhole, `the disclosure is all there: ${result.where}`).toEqual(true);
+        expect(result.captionSize, `the caption follows the text size: ${result.where}`).toEqual(10 * scale);
+        if (result.time) { expect(result.timeSize, `the time follows the text size: ${result.where}`).toEqual(11 * scale); }
+        if (result.titleSize) { expect(result.titleSize, `the title follows the text size: ${result.where}`).toEqual(14 * scale); }
+      }
+    }
+  }
+
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16, fixed: 13 } });
+
+  // At the usual size the time only folds when it has to.
+  expect((await check(16, 254, "playing")).time, "folded below ~257px").toEqual(false);
+  expect((await check(16, 320, "playing")).time, "kept where it fits").toEqual(true);
+  expect((await check(16, 200, "stopped")).disclosureLines, "the disclosure wraps rather than truncates").toBeGreaterThan(1);
+});
+
 const playback = async (page) => page.evaluate(() => BeyondWords.Player.instances()[0].playbackState);
 
 const waitForStylesToLoad = async (page) => {

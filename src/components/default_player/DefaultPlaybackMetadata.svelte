@@ -113,8 +113,10 @@
 
   .title-col.playing { gap: 7px; }
 
-  /* Enough for the progress track's own floor. */
-  .title-col.tight { min-width: 40px; }
+  /* The narrowest the bar gets: the track can still show how far along the
+     audio is in 24px, and the slider still announces the time. */
+  .title-col.tight { min-width: 24px; }
+  .title-col.tight .progress-grow { min-width: 24px; }
 
   .title {
     font-size: calc(14em / 16);

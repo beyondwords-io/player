@@ -1,5 +1,6 @@
 import planDefaultPlayerLayout, {
   DEFAULT_PLAYER_LAYOUT_MEASUREMENTS,
+  scaleTextMeasurements,
   widthNeededForDefaultPlayerLayout,
 } from "../../src/helpers/defaultPlayerLayout";
 
@@ -55,5 +56,38 @@ describe("default player layout", () => {
 
     expect(normal.chatLabel).toEqual(true);
     expect(planDefaultPlayerLayout(translated).chatLabel).toEqual(false);
+  });
+
+  it("grows the text in the bar with the reader's font size, not the icons", () => {
+    const m = DEFAULT_PLAYER_LAYOUT_MEASUREMENTS;
+    const scaled = scaleTextMeasurements(m, 1.5);
+
+    expect(scaled).toMatchObject({
+      centredColumn: m.centredColumn * 1.5,
+      stackedColumn: m.stackedColumn * 1.5,
+      chip: m.chip * 1.5,
+      speed: m.speed * 1.5,
+    });
+
+    // Icons, gaps and the measured chat label stay as they are.
+    expect(scaled).toMatchObject({
+      play: m.play, control: m.control, gap: m.gap, baseGap: m.baseGap,
+      chatOrb: m.chatOrb, chatLabel: m.chatLabel, tierLock: m.tierLock,
+    });
+
+    expect(scaleTextMeasurements(m, 1)).toBe(m);
+    expect(scaleTextMeasurements(m, Number.NaN)).toBe(m);
+  });
+
+  it("folds sooner when the reader's text is larger", () => {
+    const at = (scale, width) => planDefaultPlayerLayout({
+      ...input(width),
+      measurements: scaleTextMeasurements(DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, scale),
+    });
+
+    const width = widthNeededForDefaultPlayerLayout(planDefaultPlayerLayout(input(1000)), input(1000));
+
+    expect(at(1, width)).toMatchObject({ speed: true, skips: true });
+    expect(at(2, width)).toMatchObject({ speed: false });
   });
 });
