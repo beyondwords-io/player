@@ -283,7 +283,7 @@
   }
 
   .v-title {
-    font-size: 12px;
+    font-size: calc(12em / 16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -333,7 +333,7 @@
   .title {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
+    font-size: calc(13em / 16);
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
@@ -343,7 +343,7 @@
 
   .time {
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: calc(11em / 16);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -380,7 +380,7 @@
   }
 
   .chat-label {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     font-weight: 500;
   }
 

@@ -43,7 +43,7 @@
 
   .eyebrow {
     padding: 6px 10px 4px;
-    font-size: 10px;
+    font-size: calc(10em / 16);
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -80,7 +80,7 @@
     background: linear-gradient(var(--pressed-bg), var(--pressed-bg)), var(--bg);
   }
 
-  .shortcut-row .question { font-size: 13px; }
+  .shortcut-row .question { font-size: calc(13em / 16); }
 
   .empty-chips {
     display: flex;
@@ -95,7 +95,7 @@
     border: none;
     border-radius: 9999px;
     background: var(--bg, transparent);
-    font-size: 12px;
+    font-size: calc(12em / 16);
     cursor: pointer;
   }
 </style>

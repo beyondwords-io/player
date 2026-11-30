@@ -117,7 +117,7 @@
 
   .eyebrow {
     padding: 6px 10px 4px;
-    font-size: 10px;
+    font-size: calc(10em / 16);
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -150,13 +150,13 @@
   }
 
   .item .label {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .item .secondary {
-    font-size: 13px;
+    font-size: 1em;
   }
 </style>

@@ -102,7 +102,7 @@
     align-items: center;
     gap: 8px;
     box-sizing: border-box;
-    height: 40px;
+    min-height: 40px;
     flex-shrink: 0;
     padding: 0 8px;
     margin: 0;
@@ -141,7 +141,7 @@
   .row-title {
     flex: 1;
     min-width: 0;
-    font-size: 13px;
+    font-size: calc(13em / 16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -150,7 +150,7 @@
 
   .duration {
     color: var(--duration-color);
-    font-size: 11px;
+    font-size: calc(11em / 16);
     font-variant-numeric: tabular-nums;
   }
 </style>

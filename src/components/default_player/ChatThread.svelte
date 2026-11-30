@@ -112,7 +112,7 @@
   .bubble {
     max-width: 75%;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: calc(13em / 16);
     line-height: 1.45;
   }
 
@@ -134,7 +134,7 @@
   }
 
   .answer {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     line-height: 1.5;
     white-space: pre-line;
   }
@@ -202,7 +202,7 @@
     border: 1px solid var(--border);
     border-radius: 9999px;
     background: var(--bg, transparent);
-    font-size: 10px;
+    font-size: calc(10em / 16);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
@@ -243,7 +243,7 @@
 
   .divider-text {
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: calc(11em / 16);
   }
 
   .locked-answer {
@@ -254,7 +254,7 @@
 
   .subscribe {
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: calc(11em / 16);
     font-weight: 500;
     text-decoration: none;
     border-bottom-width: 1px;

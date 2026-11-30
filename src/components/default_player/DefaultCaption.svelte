@@ -47,19 +47,35 @@
 
   .caption.outside { padding: 6px 8px 0; }
 
+  /* The disclosure is a transparency notice, so it wraps rather than being
+     cut off. As inline text, a linked disclosure keeps its dotted underline
+     on every line. */
+  /* Sized like the text it holds, so wrapped lines sit as close as the text
+     does rather than at the player's full line height. */
   .caption-left {
-    display: flex;
+    flex: 1 1 auto;
     min-width: 0;
+    font-size: calc(10em / 16);
+    line-height: 1.4;
   }
 
   .caption-text,
   .caption-link {
-    font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.02em;
+  }
+
+  .caption-left .caption-text,
+  .caption-left .caption-link {
+    font-size: 1em;
+    overflow-wrap: anywhere;
+  }
+
+  /* The attribution is a fixed label: it keeps its line. */
+  .caption > .caption-link {
+    flex-shrink: 0;
+    font-size: calc(10em / 16);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .caption-link {

@@ -4,7 +4,7 @@
   // The build replaces this external marker with the generated style bundle.
   // @ts-expect-error TypeScript disallows explicit .ts imports without a project config.
   import("../../helpers/loadTheStyles.ts");
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import ResizeObserver from "resize-observer-polyfill";
   import { slide, fly, fade } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -18,7 +18,7 @@
   import ensureProtocol from "../../helpers/ensureProtocol";
   import formatTime from "../../helpers/formatTime";
   import mediaDuration from "../../helpers/mediaDuration";
-  import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS } from "../../helpers/defaultPlayerLayout";
+  import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, scaleTextMeasurements } from "../../helpers/defaultPlayerLayout";
   import { resolveFixedWidgetGeometry } from "../../helpers/defaultWidgetGeometry";
   import { mediaQueryMatches, subscribeMediaQuery } from "../../helpers/mediaQuery";
   import { contentVariantHasSection } from "../../helpers/contentVariants";
@@ -108,9 +108,15 @@
   export let aspectRatio = 16 / 9;
 
   let element;
+  let barElement;
   let chatWidthSizer;
   let width = 600;
   let fullChatWidth = 102;
+  // The reader's default font size over the 16px the layout was drawn at. Text
+  // is sized in em against it (the player resets every element to "medium",
+  // the reader's own default), so the bar's text widths grow by this much.
+  let fontScale = 1;
+  let tight = false;
   let queueOpen = false;
   let appliedPlaylistStyle;
   let chatOpen = false;
@@ -243,8 +249,41 @@
       transport: !isStopped,
     },
     centredTrack,
-    measurements: { ...DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, chatLabel: fullChatWidth },
+    measurements: scaleTextMeasurements({ ...DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, chatLabel: fullChatWidth }, fontScale),
   });
+
+  // Once the planner has given everything away, a narrow enough bar can still
+  // overflow: the column's floor and the time label are all that is left, and
+  // Chat is pushed off the edge. Then the column gives up its floor and the
+  // time folds into the progress slider, which still announces it. This is
+  // measured rather than planned, because the planner's widths are generous
+  // on purpose and the time should only go when it really does not fit.
+  //
+  // Only the latest check counts: an earlier one resuming after it would
+  // measure the folded bar, find that it fits, and unfold it again.
+  let fitRun = 0;
+  const fitBar = async () => {
+    const run = ++fitRun;
+    tight = false;
+    await tick();
+    if (run !== fitRun) { return; }
+    tight = barOverflows(barElement);
+  };
+
+  // Content running into the bar's own end padding counts: scrollWidth only
+  // notices once it passes the edge.
+  const barOverflows = (bar) => {
+    if (!bar?.lastElementChild) { return false; }
+
+    const box = bar.getBoundingClientRect();
+    const end = box.right - (parseFloat(getComputedStyle(bar).paddingRight) || 0);
+    const reach = Math.max(...[...bar.children].map((child) => child.getBoundingClientRect().right));
+
+    return reach > end + 0.5;
+  };
+
+  $: timeChars = timeLabel.length;
+  $: width, fontScale, layout, isStopped, isAdvert, offline, playingTitle, timeChars, showTierCta, fitBar();
 
   $: showPersistentChipInRow = layout.chip;
   $: foldSkips = !layout.skips;
@@ -529,6 +568,7 @@
   onMount(() => {
     const updateWidths = () => {
       width = element?.clientWidth || width;
+      fontScale = (parseFloat(element ? getComputedStyle(element).fontSize : "") || 16) / 16;
 
       // Unlike the icon controls, the full Chat control contains translated
       // copy. Measure the rendered font instead of budgeting for the English
@@ -660,7 +700,7 @@
       {hasContent}
       showSlashButton={false} />
   {:else}
-  <div class="bar" class:compact={foldSkips}>
+  <div class="bar" class:compact={foldSkips} bind:this={barElement}>
     <Visibility {onEvent} enabled={!isWidget} bind:isVisible bind:relativeY bind:absoluteY>
       <DefaultPlayPauseButton label={isTitleOnly ? tierCtaText : playPauseLabel} onToggle={handlePlayPause} playing={isPlaying} {tokens} />
     </Visibility>
@@ -685,6 +725,7 @@
       {stoppedTitle}
       {tierCtaText}
       {timeLabel}
+      {tight}
       {tokens}
       {versionLabel} />
 
@@ -934,7 +975,7 @@
   }
 
   .info-copy {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     line-height: 1.5;
   }
 
@@ -942,7 +983,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 56px;
+    min-height: 56px;
     flex-shrink: 0;
     padding: 0 8px;
     box-sizing: border-box;
@@ -1004,7 +1045,7 @@
   }
 
   .chat-label {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -1033,14 +1074,14 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 56px;
+    min-height: 56px;
     flex-shrink: 0;
     padding: 0 16px;
     box-sizing: border-box;
   }
 
   .agent-prompt {
-    font-size: 14px;
+    font-size: calc(14em / 16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -1064,19 +1105,20 @@
     white-space: nowrap;
     overflow: hidden;
     padding: 4px 6px;
-    font-size: 10px;
+    font-size: calc(10em / 16);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
   }
 
+  /* Inside the chip, whose text is already scaled: 9px against its 10px. */
   .ad-badge {
     flex-shrink: 0;
     padding: 2px 5px;
     border-width: 1px;
     border-style: solid;
     border-radius: 4px;
-    font-size: 9px;
+    font-size: calc(9em / 10);
     font-weight: 600;
     letter-spacing: 0.08em;
   }
