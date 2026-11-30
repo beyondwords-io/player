@@ -257,11 +257,12 @@
 
   // Steps the planner gives away on top of what its estimates call for, when
   // the rendered bar turns out not to fit (see fitBar). They are owed to this
-  // width, these controls and these times, so any change to those starts again
-  // from the estimates.
+  // width and these controls, so a change to those starts again from the
+  // estimates. The time and the speed change as audio plays, and they only
+  // ever add steps: starting again on those would unfold the bar and fold it
+  // straight back, rebuilding the controls under the reader's focus.
   let extraSteps = 0;
-  $: timeDigits = `${formatTime(currentTime)}${formatTime(duration)}${formatTime(duration - currentTime)}`.length;
-  $: planInput, timeDigits, (extraSteps = 0);
+  $: planInput, (extraSteps = 0);
   $: layout = planDefaultPlayerLayout({ ...planInput, extraSteps });
 
   // The planner's widths are estimates, generous on purpose, so the rendered
@@ -278,16 +279,28 @@
   // Only the latest check counts: an earlier one resuming after it would
   // measure the folded bar, find that it fits, and unfold it again. A step
   // given away changes the layout, which starts the next check.
+  //
+  // A step given away can take the focused control with it, such as speed
+  // folding into Options at 1:00:00. Focus then moves to Options, where that
+  // control now is, rather than falling to the page.
   let fitRun = 0;
+  let refocusOptions = false;
   const fitBar = async () => {
     const run = ++fitRun;
 
     squeeze = 0;
     await tick();
+
+    if (refocusOptions) {
+      refocusOptions = false;
+      if (document.activeElement === document.body) { barElement?.querySelector(".options")?.focus({ preventScroll: true }); }
+    }
+
     if (run !== fitRun || !barCrowded(barElement)) { return; }
 
     const step = nextLayoutStep();
     if (step) {
+      refocusOptions = !!barElement?.contains(document.activeElement);
       extraSteps = step;
       return;
     }
