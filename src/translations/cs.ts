@@ -35,6 +35,8 @@ export default {
   listening: "Poslouchám…",
   microphoneMuted: "Ztlumeno",
   end: "Konec",
+  mute: "Ztlumit",
+  unmute: "Zrušit ztlumení",
   questionsRemaining: "Zbývá {remaining} z {total}",
   startVoiceConversation: "Zahajte hlasovou konverzaci",
   stop: "Přestaň",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Celá obrazovka",
   changePlaybackRate: "Změnit rychlost přehrávání",
   downloadAudio: "Stáhnout audio",
-  muteMicrophone: "Ztlumit mikrofon",
 };

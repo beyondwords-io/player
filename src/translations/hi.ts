@@ -35,6 +35,8 @@ export default {
   listening: "सुन रहा हूँ...",
   microphoneMuted: "म्यूट है",
   end: "ख़त्म",
+  mute: "म्यूट करें",
+  unmute: "अनम्यूट करें",
   questionsRemaining: "{total} में से {remaining} शेष",
   startVoiceConversation: "ध्वनि वार्तालाप प्रारंभ करें",
   stop: "रुकें",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "वीडियो पूर्ण स्क्रीन में देखें",
   changePlaybackRate: "प्लेबैक गति बदलें",
   downloadAudio: "ऑडियो डाउनलोड करें",
-  muteMicrophone: "माइक्रोफ़ोन म्यूट करें",
 };

@@ -35,6 +35,8 @@ export default {
   listening: "Kuuntelee…",
   microphoneMuted: "Mykistetty",
   end: "Loppu",
+  mute: "Mykistä",
+  unmute: "Poista mykistys",
   questionsRemaining: "{remaining}/{total} jäljellä",
   startVoiceConversation: "Aloita äänikeskustelu",
   stop: "Pysähdy",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Koko näyttö",
   changePlaybackRate: "Muuta toistonopeutta",
   downloadAudio: "Lataa äänitiedosto",
-  muteMicrophone: "Mykistä mikrofoni",
 };

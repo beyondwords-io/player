@@ -35,6 +35,8 @@ export default {
   listening: "Klausoma…",
   microphoneMuted: "Nutildyta",
   end: "Pabaiga",
+  mute: "Nutildyti",
+  unmute: "Įjungti garsą",
   questionsRemaining: "Liko {remaining} iš {total}",
   startVoiceConversation: "Pradėkite balso pokalbį",
   stop: "Sustok",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Visas ekranas",
   changePlaybackRate: "Keisti atkūrimo greitį",
   downloadAudio: "Atsisiųsti garso įrašą",
-  muteMicrophone: "Nutildyti mikrofoną",
 };

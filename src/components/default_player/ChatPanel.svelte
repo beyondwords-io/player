@@ -5,6 +5,7 @@
   import type { AgentClient } from "../../helpers/agentContracts";
   import type { DefaultPlayerTokens } from "../../helpers/defaultPlayerTokens";
   import { tick } from "svelte";
+  import ResizeObserver from "resize-observer-polyfill";
   import blurElement from "../../helpers/blurElement";
   import translate from "../../helpers/translate";
   import Orb from "./Orb.svelte";
@@ -128,6 +129,48 @@
   // be spoken to by typing, and End still hangs up.
   const toggleMute = () => agentClient.setMicMuted(!muted);
 
+  // The mic pill says Mute or Unmute, which in some languages is long. On a
+  // narrow strip it keeps only its icon, and its words move to its label for
+  // screen readers, when showing them would run the strip past its edge or
+  // cut the call's status down to too little to read. Measured each time,
+  // with the words in place, and only the latest measurement counts.
+  const MIN_STATUS_WIDTH = 48;
+  let stripElement: HTMLDivElement | undefined;
+  let stripWidth = 0;
+  let micCompact = false;
+  let fitRun = 0;
+
+  $: micText = translate(muted ? "unmute" : "mute");
+  $: counterChars = formattedSecondsLeft.length;
+  $: inCall, muted, status, counterChars, stripWidth, fitStrip();
+
+  // Not bind:clientWidth: Svelte 4 measures that with an iframe inside the
+  // element, which would count as content reaching the strip's edge.
+  const observeWidth = (node: HTMLElement) => {
+    const observer = new ResizeObserver(() => { stripWidth = node.clientWidth; });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  };
+
+  const fitStrip = async () => {
+    const run = ++fitRun;
+    micCompact = false;
+    await tick();
+    if (run !== fitRun || !stripElement) { return; }
+
+    const box = stripElement.getBoundingClientRect();
+    if (!box.width) { return; }
+
+    const end = box.right - (parseFloat(getComputedStyle(stripElement).paddingRight) || 0);
+    const reach = Math.max(...[...stripElement.children].map((child) => child.getBoundingClientRect().right));
+    // A short status ("Muted") may sit in less room as long as it is whole.
+    const statusLabel = stripElement.querySelector(".strip-label, .strip-interrupt");
+    const statusCut = !!statusLabel && statusLabel.scrollWidth > statusLabel.clientWidth + 1
+      && statusLabel.getBoundingClientRect().width < MIN_STATUS_WIDTH;
+
+    micCompact = reach > end + 0.5 || statusCut;
+  };
+
   const handleKeydown = (event: KeyboardEvent): void => {
     agentClient.sendUserActivity();
 
@@ -182,7 +225,7 @@
     </div>
   {:else}
     {#if inCall}
-      <div class="composer strip" style="border-top-color: {tokens.divider}">
+      <div class="composer strip" style="border-top-color: {tokens.divider}" bind:this={stripElement} use:observeWidth>
         <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} generating={status === "talking"} />
         {#if status === "talking" && agentClient.canInterrupt && !muted}
           <!-- The whole label is the interrupt: speak over it, or tap. -->
@@ -203,22 +246,24 @@
         {#if voiceBudget !== null}
           <span class="counter" style="color: {tokens.muted}">{translate("timeLeft").replace("{time}", formattedSecondsLeft)}</span>
         {/if}
-        <!-- A toggle keeps one name and reports its state, so screen readers
-             hear "Mute microphone, pressed" rather than a label that flips. -->
+        <!-- Says what pressing it does, like the call apps readers know: Mute,
+             then Unmute. The visible words are its name, so it needs no
+             aria-label or pressed state on top. -->
         <button
           type="button"
-          class="mic"
-          style="border-color: {tokens.divider}; --bg: {muted ? tokens.pressed : "transparent"}; --hover-bg: {muted ? tokens.pressed : tokens.hover}; outline-color: {tokens.text}"
-          aria-label={translate("muteMicrophone")}
-          aria-pressed={muted}
+          class="pill mic"
+          class:compact={micCompact}
+          style="border-color: {tokens.divider}; color: {tokens.text}; --bg: {muted ? tokens.pressed : "transparent"}; --hover-bg: {muted ? tokens.pressed : tokens.hover}; outline-color: {tokens.text}"
+          aria-label={micCompact ? micText : undefined}
           on:click={toggleMute}
           on:mouseup={blurElement}
         >
           {#if muted}
-            <MicrophoneMuted size={16} color={tokens.icon} />
+            <MicrophoneMuted size={14} color={tokens.icon} />
           {:else}
-            <Microphone size={16} color={tokens.icon} />
+            <Microphone size={14} color={tokens.icon} />
           {/if}
+          {#if !micCompact}{micText}{/if}
         </button>
         <button type="button" class="pill" style="border-color: {tokens.divider}; color: {tokens.text}; --hover-bg: {tokens.hover}; outline-color: {tokens.text}" on:click={endCall} on:mouseup={blurElement}>{translate("end")}</button>
       </div>
@@ -408,42 +453,30 @@
     outline-offset: 2px;
   }
 
-  /* Pill-height, round, and grown to a 44px target like the bar's icon
-     controls; the strip's 10px gap keeps the target off End's. */
-  .mic {
+  /* The End pill with an icon in front. Its touch target grows to 44px tall;
+     the strip's 10px gap keeps it off End's. */
+  .pill.mic {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    padding: 0;
-    margin: 0;
-    border-width: 1px;
-    border-style: solid;
-    border-radius: 9999px;
+    gap: 6px;
+    padding-left: 10px;
     background: var(--bg, transparent);
-    cursor: pointer;
   }
 
-  .mic::before {
+  .pill.mic::before {
     position: absolute;
-    inset: -8px;
+    inset: -8px 0;
     content: "";
   }
 
-  .mic:focus-visible {
-    outline-width: 2px;
-    outline-style: solid;
-    outline-offset: 2px;
+  /* Icon only: a 28px disc, its target grown to 44px all round. */
+  .pill.mic.compact {
+    padding: 6px;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .mic:hover {
-      background: var(--hover-bg);
-    }
+  .pill.mic.compact::before {
+    inset: -8px;
   }
 
   .pill {

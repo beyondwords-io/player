@@ -35,6 +35,8 @@ export default {
   listening: "Mendengar…",
   microphoneMuted: "Diredam",
   end: "tamat",
+  mute: "Redam",
+  unmute: "Nyahredam",
   questionsRemaining: "{remaining} daripada {total} tinggal",
   startVoiceConversation: "Mulakan perbualan suara",
   stop: "Berhenti",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Paparkan video dalam skrin penuh",
   changePlaybackRate: "Tukar kelajuan main balik",
   downloadAudio: "Muat turun audio",
-  muteMicrophone: "Redamkan mikrofon",
 };

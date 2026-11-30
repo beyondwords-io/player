@@ -34,6 +34,8 @@ export default {
   listening: "正在聽…",
   microphoneMuted: "已靜音",
   end: "結束",
+  mute: "靜音",
+  unmute: "解除靜音",
   questionsRemaining: "剩餘 {remaining} 共 {total}",
   startVoiceConversation: "開始語音對話",
   stop: "停止",
@@ -64,5 +66,4 @@ export default {
   maximizeVideo: "全螢幕觀看影片",
   changePlaybackRate: "調整播放速度",
   downloadAudio: "下載音訊",
-  muteMicrophone: "將麥克風靜音",
 };

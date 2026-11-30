@@ -35,6 +35,8 @@ export default {
   listening: "Լսում է…",
   microphoneMuted: "Խոսափողն անջատված է",
   end: "Վերջ",
+  mute: "Անջատել ձայնը",
+  unmute: "Միացնել ձայնը",
   questionsRemaining: "Մնացել է {remaining}-ը {total}-ից",
   startVoiceConversation: "Սկսեք ձայնային խոսակցություն",
   stop: "Դադարեցրեք",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Լիաէկրան ռեժիմ",
   changePlaybackRate: "Փոխել նվագարկման արագությունը",
   downloadAudio: "Ներբեռնել աուդիոն",
-  muteMicrophone: "Անջատել խոսափողը",
 };

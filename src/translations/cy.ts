@@ -35,6 +35,8 @@ export default {
   listening: "Wrth wrando…",
   microphoneMuted: "Wedi'i dewi",
   end: "Diwedd",
+  mute: "Tewi",
+  unmute: "Dad-dewi",
   questionsRemaining: "{remaining} o {total} ar ôl",
   startVoiceConversation: "Dechreuwch sgwrs llais",
   stop: "Stopio",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Sgrin lawn",
   changePlaybackRate: "Newid cyflymder chwarae",
   downloadAudio: "Lawrlwytho'r sain",
-  muteMicrophone: "Tewi'r meicroffon",
 };

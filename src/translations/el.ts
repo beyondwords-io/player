@@ -35,6 +35,8 @@ export default {
   listening: "Ακούγοντας…",
   microphoneMuted: "Σε σίγαση",
   end: "Τέλος",
+  mute: "Σίγαση",
+  unmute: "Άρση σίγασης",
   questionsRemaining: "Απομένουν {remaining} από {total}",
   startVoiceConversation: "Ξεκινήστε μια φωνητική συνομιλία",
   stop: "Σταμάτα",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Πλήρης οθόνη",
   changePlaybackRate: "Αλλαγή ταχύτητας αναπαραγωγής",
   downloadAudio: "Λήψη ήχου",
-  muteMicrophone: "Σίγαση μικροφώνου",
 };

@@ -35,6 +35,8 @@ export default {
   listening: "ਸੁਣ ਰਿਹਾ ਹੈ...",
   microphoneMuted: "ਮਿਊਟ ਕੀਤਾ ਗਿਆ",
   end: "ਅੰਤ",
+  mute: "ਮਿਊਟ ਕਰੋ",
+  unmute: "ਅਨਮਿਊਟ ਕਰੋ",
   questionsRemaining: "{total} ਵਿੱਚੋਂ {remaining} ਬਾਕੀ",
   startVoiceConversation: "ਇੱਕ ਵੌਇਸ ਗੱਲਬਾਤ ਸ਼ੁਰੂ ਕਰੋ",
   stop: "ਰੁਕੋ",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "ਵੀਡੀਓ ਪੂਰੀ ਸਕ੍ਰੀਨ 'ਤੇ ਦੇਖੋ",
   changePlaybackRate: "ਪਲੇਬੈਕ ਗਤੀ ਬਦਲੋ",
   downloadAudio: "ਆਡੀਓ ਡਾਊਨਲੋਡ ਕਰੋ",
-  muteMicrophone: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਮਿਊਟ ਕਰੋ",
 };

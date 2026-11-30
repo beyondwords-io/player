@@ -35,6 +35,8 @@ export default {
   listening: "Inasikiliza...",
   microphoneMuted: "Imenyamazishwa",
   end: "Mwisho",
+  mute: "Nyamazisha",
+  unmute: "Rejesha sauti",
   questionsRemaining: "{remaining} kati ya {total} zimesalia",
   startVoiceConversation: "Anzisha mazungumzo ya sauti",
   stop: "Acha",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Onyesha video kwenye skrini nzima",
   changePlaybackRate: "Badilisha kasi ya kucheza",
   downloadAudio: "Pakua sauti",
-  muteMicrophone: "Nyamazisha maikrofoni",
 };

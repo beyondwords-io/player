@@ -35,6 +35,8 @@ export default {
   listening: "اوریدل…",
   microphoneMuted: "غږ بند دی",
   end: "پای",
+  mute: "غږ بند کړئ",
+  unmute: "غږ خلاص کړئ",
   questionsRemaining: "د {total} څخه {remaining} پاتې",
   startVoiceConversation: "غږیز خبرې اترې پیل کړئ",
   stop: "ودریږي",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "ویډیو پوره سکرین کړئ",
   changePlaybackRate: "د چلولو سرعت بدل کړئ",
   downloadAudio: "غږ ډاونلوډ کړئ",
-  muteMicrophone: "د مایکروفون غږ بند کړئ",
 };

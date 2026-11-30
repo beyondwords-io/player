@@ -519,14 +519,13 @@ test("default player live agent behaviour", async ({ page }) => {
   // while the agent talks.
   const mic = page.locator(".default-player .strip .mic");
   const mutes = async () => await page.evaluate(() => window.__sdkLog.filter((entry) => entry.event === "mute").map((entry) => entry.muted));
-  expect(await mic.getAttribute("aria-label")).toEqual("Mute microphone");
-  expect(await mic.getAttribute("aria-pressed")).toEqual("false");
+  expect((await mic.textContent()).trim()).toEqual("Mute");
 
   await mic.click();
   await page.waitForTimeout(100);
 
   expect(await mutes(), "the mic went off through the SDK").toEqual([true]);
-  expect(await mic.getAttribute("aria-pressed")).toEqual("true");
+  expect((await mic.textContent()).trim(), "and says how to undo it").toEqual("Unmute");
   expect(await stripText(page)).toContain("Muted");
 
   await page.evaluate(() => window.__conversationConfig.onModeChange({ mode: "speaking" }));
@@ -538,7 +537,7 @@ test("default player live agent behaviour", async ({ page }) => {
   await page.waitForTimeout(100);
 
   expect(await mutes(), "and back on").toEqual([true, false]);
-  expect(await mic.getAttribute("aria-pressed")).toEqual("false");
+  expect((await mic.textContent()).trim()).toEqual("Mute");
   expect(await stripText(page)).toContain("Listening");
 
   // End hangs up through the SDK and marks the thread.

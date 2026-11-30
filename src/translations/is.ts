@@ -35,6 +35,8 @@ export default {
   listening: "Hlustar…",
   microphoneMuted: "Þaggað",
   end: "Enda",
+  mute: "Þagga",
+  unmute: "Afþagga",
   questionsRemaining: "{remaining} af {total} eftir",
   startVoiceConversation: "Byrjaðu talsamtal",
   stop: "Hættu",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Sýna myndbandið á öllum skjánum",
   changePlaybackRate: "Breyta spilunarhraða",
   downloadAudio: "Hlaða niður hljóði",
-  muteMicrophone: "Þagga niður í hljóðnema",
 };

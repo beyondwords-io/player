@@ -35,6 +35,8 @@ export default {
   listening: "گوش دادن…",
   microphoneMuted: "بی‌صدا",
   end: "پایان",
+  mute: "بی‌صدا کنید",
+  unmute: "صدادار کنید",
   questionsRemaining: "{remaining} از {total} باقی مانده است",
   startVoiceConversation: "مکالمه صوتی را شروع کنید",
   stop: "توقف کنید",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "نمایش ویدیو در حالت تمام‌صفحه",
   changePlaybackRate: "تغییر سرعت پخش",
   downloadAudio: "دانلود فایل صوتی",
-  muteMicrophone: "بی‌صدا کردن میکروفون",
 };

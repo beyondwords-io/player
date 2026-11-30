@@ -35,6 +35,8 @@ export default {
   listening: "جاري الاستماع…",
   microphoneMuted: "تم كتم الصوت",
   end: "نهاية",
+  mute: "كتم",
+  unmute: "إلغاء الكتم",
   questionsRemaining: "{remaining} من {total} متبقي",
   startVoiceConversation: "ابدأ محادثة صوتية",
   stop: "توقف",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "عرض الفيديو بملء الشاشة",
   changePlaybackRate: "تغيير سرعة التشغيل",
   downloadAudio: "تنزيل الصوت",
-  muteMicrophone: "كتم صوت الميكروفون",
 };

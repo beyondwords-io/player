@@ -35,6 +35,8 @@ export default {
   listening: "Dinlənir...",
   microphoneMuted: "Səssiz",
   end: "Son",
+  mute: "Səsi bağla",
+  unmute: "Səsi aç",
   questionsRemaining: "{total} ədəddən {remaining} qalıb",
   startVoiceConversation: "Səsli söhbətə başlayın",
   stop: "Dayan",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Videonu tam ekran edin",
   changePlaybackRate: "Oxutma sürətini dəyişdirin",
   downloadAudio: "Audionu endirin",
-  muteMicrophone: "Mikrofonu səssiz edin",
 };

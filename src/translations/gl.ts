@@ -35,6 +35,8 @@ export default {
   listening: "Escoitando…",
   microphoneMuted: "Silenciado",
   end: "Fin",
+  mute: "Silenciar",
+  unmute: "Activar son",
   questionsRemaining: "Quedan {remaining} de {total}",
   startVoiceConversation: "Iniciar unha conversa de voz",
   stop: "Pare",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Ver o vídeo en pantalla completa",
   changePlaybackRate: "Cambiar a velocidade de reprodución",
   downloadAudio: "Descargar o audio",
-  muteMicrophone: "Silenciar o micrófono",
 };

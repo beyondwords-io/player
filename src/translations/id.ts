@@ -35,6 +35,8 @@ export default {
   listening: "Mendengarkan…",
   microphoneMuted: "Dibisukan",
   end: "Akhir",
+  mute: "Bisukan",
+  unmute: "Bunyikan",
   questionsRemaining: "{remaining} dari {total} tersisa",
   startVoiceConversation: "Mulailah percakapan suara",
   stop: "Berhenti",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Tampilkan video dalam layar penuh",
   changePlaybackRate: "Ubah kecepatan putar",
   downloadAudio: "Unduh audio",
-  muteMicrophone: "Bisukan mikrofon",
 };

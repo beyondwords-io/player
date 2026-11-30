@@ -35,6 +35,8 @@ export default {
   listening: "Слушаю…",
   microphoneMuted: "Микрофон отключен",
   end: "Конец",
+  mute: "Выключить звук",
+  unmute: "Включить звук",
   questionsRemaining: "Осталось {remaining} из {total}",
   startVoiceConversation: "Начать голосовой разговор",
   stop: "Стоп",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Развернуть видео во весь экран",
   changePlaybackRate: "Изменить скорость воспроизведения",
   downloadAudio: "Скачать аудио",
-  muteMicrophone: "Отключить микрофон",
 };

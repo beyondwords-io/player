@@ -35,6 +35,8 @@ export default {
   listening: "Lytter...",
   microphoneMuted: "Lyd slået fra",
   end: "Slut",
+  mute: "Slå lyd fra",
+  unmute: "Slå lyd til",
   questionsRemaining: "{remaining} af {total} tilbage",
   startVoiceConversation: "Start en stemmesamtale",
   stop: "Stop",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Vis videoen i fuld skærm",
   changePlaybackRate: "Skift afspilningshastighed",
   downloadAudio: "Download lyd",
-  muteMicrophone: "Slå mikrofonen fra",
 };

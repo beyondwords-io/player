@@ -35,6 +35,8 @@ export default {
   listening: "Kumvetsera…",
   microphoneMuted: "Maikolofoni yazimitsidwa",
   end: "Mapeto",
+  mute: "Zimitsani",
+  unmute: "Yatsani",
   questionsRemaining: "{remaining} mwa {total} atsala",
   startVoiceConversation: "Yambitsani kucheza ndi mawu",
   stop: "Imani",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Onetsani kanema pa sikirini yonse",
   changePlaybackRate: "Sinthani liwiro loyimba",
   downloadAudio: "Tsitsani mawu",
-  muteMicrophone: "Zimitsani maikolofoni",
 };

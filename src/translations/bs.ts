@@ -35,6 +35,8 @@ export default {
   listening: "Slušanje…",
   microphoneMuted: "Mikrofon isključen",
   end: "Kraj",
+  mute: "Isključi zvuk",
+  unmute: "Uključi zvuk",
   questionsRemaining: "{remaining} od {total} ostalo",
   startVoiceConversation: "Započnite glasovni razgovor",
   stop: "Stani",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Cijeli ekran",
   changePlaybackRate: "Promijeni brzinu reprodukcije",
   downloadAudio: "Preuzmi audio",
-  muteMicrophone: "Isključi mikrofon",
 };

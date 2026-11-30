@@ -35,6 +35,8 @@ export default {
   listening: "Dinleniyor…",
   microphoneMuted: "Sesi kapalı",
   end: "Bitiş",
+  mute: "Sesi kapat",
+  unmute: "Sesi aç",
   questionsRemaining: "{total} / {remaining} kaldı",
   startVoiceConversation: "Sesli görüşme başlatın",
   stop: "Durdur",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Videoyu tam ekran yap",
   changePlaybackRate: "Oynatma hızını değiştir",
   downloadAudio: "Sesi indir",
-  muteMicrophone: "Mikrofonun sesini kapat",
 };

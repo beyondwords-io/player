@@ -35,6 +35,8 @@ export default {
   listening: "শুনা...",
   microphoneMuted: "মিউট কৰা হৈছে",
   end: "শেষ",
+  mute: "মিউট কৰক",
+  unmute: "আনমিউট কৰক",
   questionsRemaining: "{total} ৰ {remaining} বাকী আছে",
   startVoiceConversation: "কণ্ঠৰ কথোপকথন আৰম্ভ কৰক",
   stop: "বন্ধ কৰক",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "ভিডিঅ' সম্পূৰ্ণ স্ক্ৰীনত চাওক",
   changePlaybackRate: "প্লেবেক গতি সলনি কৰক",
   downloadAudio: "অডিঅ' ডাউনল'ড কৰক",
-  muteMicrophone: "মাইক্ৰ'ফ'ন মিউট কৰক",
 };

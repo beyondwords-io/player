@@ -35,6 +35,8 @@ export default {
   listening: "Luisteren…",
   microphoneMuted: "Gedempt",
   end: "Einde",
+  mute: "Dempen",
+  unmute: "Dempen opheffen",
   questionsRemaining: "{remaining} van {total} over",
   startVoiceConversation: "Start een spraakgesprek",
   stop: "Stop",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Video op volledig scherm weergeven",
   changePlaybackRate: "Afspeelsnelheid wijzigen",
   downloadAudio: "Audio downloaden",
-  muteMicrophone: "Microfoon dempen",
 };

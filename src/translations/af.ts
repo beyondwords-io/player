@@ -35,6 +35,8 @@ export default {
   listening: "Luister tans …",
   microphoneMuted: "Gedemp",
   end: "Einde",
+  mute: "Demp",
+  unmute: "Ontdemp",
   questionsRemaining: "{remaining} van {total} oor",
   startVoiceConversation: "Begin 'n stemgesprek",
   stop: "Stop",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "Maak video volskerm",
   changePlaybackRate: "Verander terugspeelspoed",
   downloadAudio: "Laai oudio af",
-  muteMicrophone: "Demp mikrofoon",
 };

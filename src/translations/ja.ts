@@ -35,6 +35,8 @@ export default {
   listening: "聞いています…",
   microphoneMuted: "ミュート中",
   end: "終了",
+  mute: "ミュート",
+  unmute: "ミュート解除",
   questionsRemaining: "{total}中{remaining}が残っています",
   startVoiceConversation: "音声会話を開始する",
   stop: "停止",
@@ -65,5 +67,4 @@ export default {
   maximizeVideo: "動画を全画面表示",
   changePlaybackRate: "再生速度を変更",
   downloadAudio: "音声をダウンロード",
-  muteMicrophone: "マイクをミュート",
 };
