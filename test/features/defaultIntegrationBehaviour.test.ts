@@ -654,14 +654,18 @@ test("default player narrow width and text size behaviour", async ({ page, brows
     // needs on one line in its own font. An ellipsis or a clip would leave
     // words off; wrapping only drops the space at each line break.
     const disclosure = document.querySelector(".default-player .caption-text");
-    const style = getComputedStyle(disclosure);
-    const context = document.createElement("canvas").getContext("2d");
-    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    context.letterSpacing = style.letterSpacing;
-    const needed = context.measureText(disclosure.textContent).width;
-    const space = context.measureText(" ").width;
-    const lines = [...disclosure.getClientRects()];
-    const shown = lines.reduce((sum, rect) => sum + rect.width, 0) + space * (lines.length - 1);
+    let lines = [];
+    let disclosureWhole = true;
+    if (disclosure) {
+      const style = getComputedStyle(disclosure);
+      const context = document.createElement("canvas").getContext("2d");
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      context.letterSpacing = style.letterSpacing;
+      const needed = context.measureText(disclosure.textContent).width;
+      const space = context.measureText(" ").width;
+      lines = [...disclosure.getClientRects()];
+      disclosureWhole = lines.reduce((sum, rect) => sum + rect.width, 0) + space * (lines.length - 1) >= needed - 1.5;
+    }
 
     const bar = document.querySelector(".default-player .bar");
     const time = bar.querySelector(".time:not(.visually-hidden)");
@@ -672,9 +676,13 @@ test("default player narrow width and text size behaviour", async ({ page, brows
     const result = {
       where: `${playbackState} ${direction} at ${width}px with ${font}px text`,
       ...window.measureFit(),
-      disclosureWhole: shown >= needed - 1.5,
+      disclosureWhole,
       disclosureLines: lines.length,
-      attributionBelow: attribution.getBoundingClientRect().top >= lines.at(-1).bottom - 1,
+      attributionBelow: !!lines.length && attribution.getBoundingClientRect().top >= lines.at(-1).bottom - 1,
+      // How far a wrapped attribution sits below the disclosure: a focused
+      // link's ring reaches 4px out.
+      attributionGap: lines.length ? attribution.getBoundingClientRect().top - document.querySelector(".default-player .caption-left").getBoundingClientRect().bottom : null,
+      captionHeight: document.querySelector(".default-player .caption").getBoundingClientRect().height,
       time: !!time,
       timeSize: size(time),
       captionSize: size(disclosure),
@@ -735,12 +743,69 @@ test("default player narrow width and text size behaviour", async ({ page, brows
   expect(middle.attributionBelow, "the attribution stays beside a wrapped disclosure").toEqual(false);
   expect(narrow.disclosureLines, "the disclosure wraps").toBeGreaterThan(1);
   expect(narrow.attributionBelow, "the attribution has its own line when narrow").toEqual(true);
+  expect(narrow.attributionGap, "far enough below for a focus ring").toBeGreaterThanOrEqual(3.5);
+
+  // With no disclosure, the attribution is the caption's only line, however
+  // narrow the player and large the text.
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 13 } });
+  const logoOnly = { props: { disclosureText: null } };
+  const logoOnlyWide = await check(32, 480, "stopped", logoOnly);
+  const logoOnlyNarrow = await check(32, 254, "stopped", logoOnly);
+  expect(logoOnlyNarrow.captionFits, "a logo-only caption stays inside the player").toEqual(true);
+  expect(logoOnlyNarrow.captionHeight, "a logo-only caption keeps one line").toEqual(logoOnlyWide.captionHeight);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16, fixed: 13 } });
+});
+
+test("default player keeps keyboard focus as its bar refits", async ({ page }) => {
+  const setUp = async (currentTime) => page.evaluate(async ([currentTime, audio]) => {
+    BeyondWords.Player.destroyAll();
+    const player = new BeyondWords.Player({ target: ".beyondwords-player" });
+    Object.assign(player, {
+      playerStyle: "default",
+      widgetStyle: "none",
+      embedMode: "audio-agent",
+      agentId: "agent_test",
+      content: [{ title: "A reasonable length podcast title", audio }],
+      duration: 7200,
+      currentTime,
+      playbackState: "playing",
+    });
+    player.target.style.maxWidth = "456px";
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }, [currentTime, audio]);
+
+  const tickTo = async (selector, currentTime) => page.evaluate(async ([selector, currentTime]) => {
+    const focused = document.querySelector(`.default-player .bar ${selector}`);
+    focused.focus();
+    BeyondWords.Player.instances()[0].currentTime = currentTime;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    const active = document.activeElement;
+    return { same: active === focused, options: !!active?.matches(".default-player .bar .options"), speed: !!document.querySelector(".default-player .bar .speed-button") };
+  }, [selector, currentTime]);
+
+  // An hour into two hours, speed has had to fold into Options to make room
+  // for the time. The time's digits changing does not rebuild the bar.
+  await setUp(3600);
+  const ticked = await tickTo(".options", 3601);
+  expect(ticked.speed, "speed is folded").toEqual(false);
+  expect(ticked.same, "Options keeps focus as the time ticks").toEqual(true);
+
+  // When the time grows to an hour and speed folds while it has focus, focus
+  // follows it into Options.
+  await setUp(3598);
+  const folded = await tickTo(".speed-button", 3600);
+  expect(folded.speed, "speed folds at 1:00:00").toEqual(false);
+  expect(folded.options, "focus moves to Options").toEqual(true);
+
+  await page.evaluate(() => { document.querySelector(".beyondwords-player").style.maxWidth = ""; });
 });
 
 test("default player bar fit is not thrown by the host page", async ({ page }) => {
   await page.addScriptTag({ content: `window.measureFit = ${measureFit.toString()};` });
 
-  const check = async (width, { hostStyle = "", hiddenFirst = false, hiddenUpdate = false, holdAnimating = false, props = {} } = {}) => await page.evaluate(async ([width, hostStyle, hiddenFirst, hiddenUpdate, holdAnimating, props, audio]) => {
+  const check = async (width, { hostStyle = "", hiddenFirst = false, hiddenUpdate = null, holdAnimating = false, props = {} } = {}) => await page.evaluate(async ([width, hostStyle, hiddenFirst, hiddenUpdate, holdAnimating, props, audio]) => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     BeyondWords.Player.destroyAll();
@@ -774,7 +839,7 @@ test("default player bar fit is not thrown by the host page", async ({ page }) =
     if (hiddenUpdate) {
       target.style.display = "none";
       await wait(100);
-      Object.assign(player, { duration: 4120, currentTime: 600 });
+      Object.assign(player, hiddenUpdate);
       await wait(200);
       target.style.display = "";
       await wait(400);
@@ -833,7 +898,13 @@ test("default player bar fit is not thrown by the host page", async ({ page }) =
   // 600px is the component's initial width, the one width at which showing
   // it does not otherwise trigger a fresh fit.
   expect((await check(600, { hiddenFirst: true })).time, "shown after being hidden").toEqual(true);
-  expect((await check(500, { hiddenUpdate: true })).time, "shown after changing while hidden").toEqual(true);
+  // Changed while hidden to an hour-long time that needs more room once shown:
+  // the time is kept (it was not folded while hidden) and speed folds for it
+  // (the bar is fitted again once it has a size).
+  const changedWhileHidden = await check(456, { hiddenUpdate: { duration: 7200, currentTime: 3900 } });
+  expect(changedWhileHidden.time, "shown after changing while hidden: the time").toEqual(true);
+  expect(changedWhileHidden.speed, "shown after changing while hidden: speed").toEqual(false);
+  expect(changedWhileHidden.barFits, "shown after changing while hidden: fits").toEqual(true);
 
   // A folded advert countdown is hidden from view but still announced.
   const advert = await check(180, { props: { adverts: [{ clickThroughUrl: "https://example.com", audio }], advertIndex: 0, duration: 15 } });
