@@ -26,9 +26,11 @@
   export let tierCtaText = "";
   export let timeLabel = "";
   // The bar is too narrow for everything left in it (see fitBar in
-  // DefaultInterface): the column drops its floor and the time folds away.
-  // The progress slider still announces the time.
+  // DefaultInterface). First the column drops its floor; if that is not
+  // enough, the time folds away too and the progress slider, which still
+  // announces the time, is all that is left.
   export let tight = false;
+  export let foldTime = false;
   export let tokens: DefaultPlayerTokens;
   export let versionLabel = "";
 
@@ -41,7 +43,7 @@
   };
 </script>
 
-<div class="title-col" class:playing={!isStopped} class:tight>
+<div class="title-col" class:playing={!isStopped} class:tight class:fold-time={foldTime}>
   {#if isStopped && showTierCta}
     {#if accessCtaUrl}
       <a class="title tier-cta" href={accessCtaUrl} target="_blank" rel="noopener noreferrer" style="color: {tokens.link}; border-bottom-color: {tokens.underline}; outline-color: {tokens.text}">{tierCtaText}</a>
@@ -64,9 +66,9 @@
       {:else}
         <span class="title playing" style="color: {tokens.text}">{playingTitle}</span>
       {/if}
-      {#if !tight}
-        <span class="time" style="color: {tokens.muted}" role="status" aria-live="polite">{translate("timeLeft").replace("{time}", formatTime(Math.max(0, duration - currentTime)))}</span>
-      {/if}
+      <!-- An advert's slider is read-only and says nothing, so a folded time
+           stays in the page for screen readers. -->
+      <span class="time" class:visually-hidden={foldTime} style="color: {tokens.muted}" role="status" aria-live="polite">{translate("timeLeft").replace("{time}", formatTime(Math.max(0, duration - currentTime)))}</span>
       <span class="ad-badge" style="color: {tokens.muted}; border-color: {tokens.subtle}" role="img" aria-label={translate("advertisement")}>{translate("advertisementAbbreviation")}</span>
     </div>
     <ProgressTrack {progress} {duration} readonly={true} radius={tokens.radius.track} trackColor={tokens.track} fillColor={tokens.icon} focusColor={tokens.text} {onEvent} />
@@ -84,7 +86,7 @@
   {:else if playingTitle}
     <div class="title-row">
       <span class="title playing" style="color: {tokens.text}">{playingTitle}</span>
-      {#if !tight}
+      {#if !foldTime}
         <span class="time" style="color: {tokens.muted}">{timeLabel}</span>
       {/if}
     </div>
@@ -94,7 +96,7 @@
       <div class="progress-grow">
         <ProgressTrack {progress} {duration} {buffering} thickness={6} radius={tokens.radius.track} trackColor={tokens.track} fillColor={tokens.icon} focusColor={tokens.text} {onEvent} />
       </div>
-      {#if !tight}
+      {#if !foldTime}
         <span class="time" style="color: {tokens.muted}">{timeLabel}</span>
       {/if}
     </div>
@@ -113,8 +115,16 @@
 
   .title-col.playing { gap: 7px; }
 
-  /* Enough for the progress track's own floor. */
-  .title-col.tight { min-width: 40px; }
+  /* The narrowest the bar gets: the track can still show how far along the
+     audio is in 24px, and the slider still announces the time. */
+  .title-col.tight { min-width: 24px; }
+  .title-col.fold-time .progress-grow { min-width: 24px; }
+
+  /* Without the column's floor, the time and the AD badge keep their width
+     and the advert's link would take all the squeeze, down to an empty box
+     that can still be focused. It keeps a couple of characters instead, so
+     the time folds before the link vanishes. */
+  .title-col.tight:not(.fold-time) .advert-link { min-width: 2em; }
 
   .title {
     font-size: calc(14em / 16);
@@ -152,6 +162,15 @@
     font-size: calc(11em / 16);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .time.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
   }
 
   .meta {
