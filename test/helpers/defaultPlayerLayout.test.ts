@@ -1,5 +1,6 @@
 import planDefaultPlayerLayout, {
   DEFAULT_PLAYER_LAYOUT_MEASUREMENTS,
+  DEFAULT_PLAYER_LAYOUT_STEP_COUNT,
   scaleTextMeasurements,
   widthNeededForDefaultPlayerLayout,
 } from "../../src/helpers/defaultPlayerLayout";
@@ -89,5 +90,20 @@ describe("default player layout", () => {
 
     expect(at(1, width)).toMatchObject({ speed: true, skips: true });
     expect(at(2, width)).toMatchObject({ speed: false });
+  });
+
+  it("gives away extra steps on request, after the ones the width needs", () => {
+    const roomy = input(1000);
+    expect(planDefaultPlayerLayout({ ...roomy, extraSteps: 1 })).toMatchObject({ download: false, info: false, speed: true });
+    expect(planDefaultPlayerLayout({ ...roomy, extraSteps: 2 })).toMatchObject({ speed: false, skips: true });
+
+    // The widest bar that has had to give speed away continues with skips.
+    const width = [...Array(1000).keys()].reverse().find((w) => !planDefaultPlayerLayout(input(w)).speed);
+    expect(planDefaultPlayerLayout(input(width))).toMatchObject({ speed: false, skips: true });
+    expect(planDefaultPlayerLayout({ ...input(width), extraSteps: 1 })).toMatchObject({ skips: false, queue: true });
+
+    expect(planDefaultPlayerLayout({ ...roomy, extraSteps: DEFAULT_PLAYER_LAYOUT_STEP_COUNT + 5 }))
+      .toEqual(planDefaultPlayerLayout({ ...roomy, extraSteps: DEFAULT_PLAYER_LAYOUT_STEP_COUNT }));
+    expect(planDefaultPlayerLayout({ ...roomy, extraSteps: DEFAULT_PLAYER_LAYOUT_STEP_COUNT })).toMatchObject({ chatLabel: false, chip: false });
   });
 });

@@ -22,13 +22,15 @@
 </script>
 
 <div class="caption outside">
-  <span class="caption-left" class:has-text={!!disclosureText} class:linked={!!(disclosureText && disclosureLink)}>
-    {#if disclosureText && disclosureLink}
-      <a class="caption-link" href={disclosureLink} target="_blank" rel="noopener noreferrer" style="color: {linkColor}; border-bottom-color: {linkColor}; outline-color: {linkColor}; --hover-color: {hoverColor}">{disclosureText}</a>
-    {:else if disclosureText}
-      <span class="caption-text" style="color: {color}">{disclosureText}</span>
-    {/if}
-  </span>
+  {#if disclosureText}
+    <span class="caption-left" class:linked={!!disclosureLink}>
+      {#if disclosureLink}
+        <a class="caption-link" href={disclosureLink} target="_blank" rel="noopener noreferrer" style="color: {linkColor}; border-bottom-color: {linkColor}; outline-color: {linkColor}; --hover-color: {hoverColor}">{disclosureText}</a>
+      {:else}
+        <span class="caption-text" style="color: {color}">{disclosureText}</span>
+      {/if}
+    </span>
+  {/if}
   {#if logoIconEnabled}
     <a class="caption-link" href={attributionHref} target="_blank" rel="noopener" style="color: {color}; border-bottom-color: {color}; outline-color: {color}; --hover-color: {hoverColor}" on:click={handleAttributionClick} aria-label={translate("visitBeyondWords")}>{translate("poweredByBeyondWords")}</a>
   {/if}
@@ -42,7 +44,9 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 2px 12px;
+    /* Wrapped lines are 4px apart, so a focused link's ring (2px out, 2px
+       wide) clears the other link's underline and letters. */
+    gap: 4px 12px;
     background: transparent;
   }
 
@@ -57,14 +61,10 @@
      attribution, and does not fit in less, the attribution moves to a line
      of its own instead. */
   .caption-left {
-    flex: 1 1 auto;
+    flex: 1 1 12em;
     min-width: 0;
-    font-size: calc(10em / 16);
-  }
-
-  .caption-left.has-text {
-    flex-basis: 12em;
     max-width: max-content;
+    font-size: calc(10em / 16);
   }
 
   /* An inline link's underline does not count towards the line's height, as
@@ -84,12 +84,17 @@
   }
 
   /* The attribution is a fixed label: it keeps its line, and stays at the
-     end when it wraps onto a line of its own. */
+     end when it wraps onto a line of its own. With large text in a very
+     narrow player even a line of its own can be too short, and then it ends
+     in an ellipsis, as it always did, rather than running off the player. */
   .caption > .caption-link {
     flex-shrink: 0;
+    max-width: 100%;
     margin-inline-start: auto;
+    overflow: hidden;
     font-size: calc(10em / 16);
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .caption-link {

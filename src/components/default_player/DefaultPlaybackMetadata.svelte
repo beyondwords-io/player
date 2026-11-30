@@ -120,6 +120,12 @@
   .title-col.tight { min-width: 24px; }
   .title-col.fold-time .progress-grow { min-width: 24px; }
 
+  /* Without the column's floor, the time and the AD badge keep their width
+     and the advert's link would take all the squeeze, down to an empty box
+     that can still be focused. It keeps a couple of characters instead, so
+     the time folds before the link vanishes. */
+  .title-col.tight:not(.fold-time) .advert-link { min-width: 2em; }
+
   .title {
     font-size: calc(14em / 16);
     font-weight: 500;

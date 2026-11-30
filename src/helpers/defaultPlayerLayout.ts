@@ -42,6 +42,10 @@ interface DefaultPlayerLayoutInput {
   availability: DefaultPlayerLayoutAvailability;
   centredTrack: boolean;
   measurements: DefaultPlayerLayoutMeasurements;
+  // Steps to give away beyond what the widths call for: the bar is measured
+  // once rendered, and this is how it asks for more room when the estimates
+  // were not enough.
+  extraSteps?: number;
 }
 
 const DEFAULT_PLAYER_LAYOUT_MEASUREMENTS: DefaultPlayerLayoutMeasurements = {
@@ -91,8 +95,31 @@ const widthNeededForDefaultPlayerLayout = (
   + (availability.chat ? m.gap + 1 + m.gap + (plan.chatLabel ? m.chatLabel : m.chatOrb) : 0)
   + (availability.close ? m.gap + m.control : 0);
 
+// What the bar gives up, in order, when it is short of room.
+const GIVE_AWAY: ((plan: DefaultPlayerLayout, availability: DefaultPlayerLayoutAvailability) => void)[] = [
+  (plan, availability) => {
+    plan.download = false;
+    plan.info = false;
+    plan.overflow = plan.overflow || availability.download || availability.info;
+  },
+  (plan, availability) => {
+    plan.speed = false;
+    plan.overflow = plan.overflow || availability.transport;
+  },
+  (plan, availability) => {
+    plan.skips = false;
+    plan.overflow = plan.overflow || availability.transport;
+  },
+  (plan, availability) => {
+    plan.queue = false;
+    plan.overflow = plan.overflow || availability.queue;
+  },
+  (plan) => { plan.chip = false; },
+  (plan) => { plan.chatLabel = false; },
+];
+
 const planDefaultPlayerLayout = (input: DefaultPlayerLayoutInput): DefaultPlayerLayout => {
-  const { availability, availableWidth } = input;
+  const { availability, availableWidth, extraSteps = 0 } = input;
   const plan: DefaultPlayerLayout = {
     chatLabel: true,
     chip: availability.chip,
@@ -104,38 +131,23 @@ const planDefaultPlayerLayout = (input: DefaultPlayerLayoutInput): DefaultPlayer
     speed: availability.speed,
   };
 
-  const giveAway = [
-    () => {
-      plan.download = false;
-      plan.info = false;
-      plan.overflow = plan.overflow || availability.download || availability.info;
-    },
-    () => {
-      plan.speed = false;
-      plan.overflow = plan.overflow || availability.transport;
-    },
-    () => {
-      plan.skips = false;
-      plan.overflow = plan.overflow || availability.transport;
-    },
-    () => {
-      plan.queue = false;
-      plan.overflow = plan.overflow || availability.queue;
-    },
-    () => { plan.chip = false; },
-    () => { plan.chatLabel = false; },
-  ];
+  let step = 0;
+  while (step < GIVE_AWAY.length && widthNeededForDefaultPlayerLayout(plan, input) > availableWidth) {
+    GIVE_AWAY[step++](plan, availability);
+  }
 
-  for (const step of giveAway) {
-    if (widthNeededForDefaultPlayerLayout(plan, input) <= availableWidth) { break; }
-    step();
+  for (let extra = 0; extra < extraSteps && step < GIVE_AWAY.length; extra += 1) {
+    GIVE_AWAY[step++](plan, availability);
   }
 
   return plan;
 };
 
 export default planDefaultPlayerLayout;
+const DEFAULT_PLAYER_LAYOUT_STEP_COUNT = GIVE_AWAY.length;
+
 export {
+  DEFAULT_PLAYER_LAYOUT_STEP_COUNT,
   DEFAULT_PLAYER_LAYOUT_MEASUREMENTS,
   scaleTextMeasurements,
   widthNeededForDefaultPlayerLayout,
