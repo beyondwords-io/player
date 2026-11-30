@@ -36,6 +36,8 @@ export default {
   listening: "Koyoka...",
   microphoneMuted: "Micro ekangami",
   end: "Suka",
+  mute: "Kangá micro",
+  unmute: "Fungolá micro",
   questionsRemaining: "{remaining} ya {total} etikali",
   startVoiceConversation: "Bandá kosolola na mongongo",
   stop: "Botika",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Tiá video na écran mobimba",
   changePlaybackRate: "Bongolá vitesse ya kobeta",
   downloadAudio: "Telechargé audio",
-  muteMicrophone: "Kangá micro",
 };

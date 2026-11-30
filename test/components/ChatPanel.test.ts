@@ -147,8 +147,10 @@ describe("ChatPanel", () => {
 
       const mic = target.querySelector(".strip .mic");
       expect(mic).not.toBeNull();
-      expect(mic.getAttribute("aria-label")).toEqual("Mute microphone");
-      expect(mic.getAttribute("aria-pressed")).toEqual("false");
+      // Its words are its name: no aria-label or pressed state on top.
+      expect(mic.textContent.trim()).toEqual("Mute");
+      expect(mic.hasAttribute("aria-label")).toEqual(false);
+      expect(mic.hasAttribute("aria-pressed")).toEqual(false);
       component.$destroy();
     });
 
@@ -167,8 +169,7 @@ describe("ChatPanel", () => {
 
       expect(agentClient.state.muted).toEqual(true);
       expect(agentClient.state.kind).toEqual("voice");
-      expect(mic.getAttribute("aria-pressed")).toEqual("true");
-      expect(mic.getAttribute("aria-label")).toEqual("Mute microphone");
+      expect(mic.textContent.trim()).toEqual("Unmute");
       expect(mic.querySelector(`path[d="${SLASH}"]`)).not.toBeNull();
       expect(target.querySelector(".strip .strip-label").textContent).toEqual("Muted");
 
@@ -176,7 +177,7 @@ describe("ChatPanel", () => {
       await tick();
 
       expect(agentClient.state.muted).toEqual(false);
-      expect(mic.getAttribute("aria-pressed")).toEqual("false");
+      expect(mic.textContent.trim()).toEqual("Mute");
       expect(target.querySelector(".strip .strip-label").textContent).toEqual("Listening…");
       component.$destroy();
     });
@@ -190,7 +191,7 @@ describe("ChatPanel", () => {
 
       target.querySelector(".strip .mic").click();
       await tick();
-      target.querySelector(".strip .pill").click();
+      target.querySelector(".strip .pill:not(.mic)").click();
       await tick();
 
       expect(agentClient.state).toMatchObject({ kind: "none", muted: false });
@@ -200,7 +201,7 @@ describe("ChatPanel", () => {
       await vi.advanceTimersByTimeAsync(0);
       await tick();
 
-      expect(target.querySelector(".strip .mic").getAttribute("aria-pressed")).toEqual("false");
+      expect(target.querySelector(".strip .mic").textContent.trim()).toEqual("Mute");
       component.$destroy();
     });
 
@@ -228,7 +229,7 @@ describe("ChatPanel", () => {
       const { target, component } = renderPanel({ tokens, agentClient });
 
       const mic = target.querySelector(".strip .mic");
-      const pill = target.querySelector(".strip .pill");
+      const pill = target.querySelector(".strip .pill:not(.mic)");
       expect(mic.style.borderColor).toEqual(pill.style.borderColor);
       expect(mic.style.getPropertyValue("--bg")).toEqual("transparent");
       expect(mic.querySelector("path").getAttribute("stroke")).toEqual("red");

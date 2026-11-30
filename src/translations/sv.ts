@@ -36,6 +36,8 @@ export default {
   listening: "Lyssnar...",
   microphoneMuted: "Ljud av",
   end: "Slut",
+  mute: "Stäng av ljud",
+  unmute: "Slå på ljud",
   questionsRemaining: "{remaining} av {total} kvar",
   startVoiceConversation: "Starta en röstkonversation",
   stop: "Sluta",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Visa videon i helskärm",
   changePlaybackRate: "Ändra uppspelningshastighet",
   downloadAudio: "Ladda ned ljud",
-  muteMicrophone: "Stäng av mikrofonen",
 };

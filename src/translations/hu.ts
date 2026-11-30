@@ -36,6 +36,8 @@ export default {
   listening: "Hallgatás…",
   microphoneMuted: "Némítva",
   end: "Vége",
+  mute: "Némítás",
+  unmute: "Némítás feloldása",
   questionsRemaining: "{remaining}/{total} maradt",
   startVoiceConversation: "Hangos beszélgetés indítása",
   stop: "Állj",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Teljes képernyő",
   changePlaybackRate: "Lejátszási sebesség módosítása",
   downloadAudio: "Hanganyag letöltése",
-  muteMicrophone: "Mikrofon némítása",
 };

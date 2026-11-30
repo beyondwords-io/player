@@ -36,6 +36,8 @@ export default {
   listening: "Ag éisteacht…",
   microphoneMuted: "Balbhaithe",
   end: "Deireadh",
+  mute: "Balbhaigh",
+  unmute: "Díbhalbhaigh",
   questionsRemaining: "{remaining} de {total} fágtha",
   startVoiceConversation: "Cuir tús le comhrá gutha",
   stop: "Stop",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Lánscáileán",
   changePlaybackRate: "Athraigh luas na hathsheinme",
   downloadAudio: "Íoslódáil an fhuaim",
-  muteMicrophone: "Balbhaigh an micreafón",
 };

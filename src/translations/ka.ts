@@ -36,6 +36,8 @@ export default {
   listening: "მოსმენა…",
   microphoneMuted: "დადუმებულია",
   end: "დასასრული",
+  mute: "დადუმება",
+  unmute: "ხმის ჩართვა",
   questionsRemaining: "დარჩა {remaining} {total}-დან",
   startVoiceConversation: "დაიწყეთ ხმოვანი საუბარი",
   stop: "გაჩერდი",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "სრულ ეკრანზე გადასვლა",
   changePlaybackRate: "დაკვრის სიჩქარის შეცვლა",
   downloadAudio: "აუდიოს ჩამოტვირთვა",
-  muteMicrophone: "მიკროფონის დადუმება",
 };

@@ -36,6 +36,8 @@ export default {
   listening: "Тыңдалуда…",
   microphoneMuted: "Дыбысы өшірілген",
   end: "Аяқтау",
+  mute: "Дыбысын өшіру",
+  unmute: "Дыбысын қосу",
   questionsRemaining: "{remaining}/{total} қалды",
   startVoiceConversation: "Дауыстық сөйлесуді бастаңыз",
   stop: "Тоқта",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Бейнені толық экранға шығару",
   changePlaybackRate: "Ойнату жылдамдығын өзгерту",
   downloadAudio: "Аудионы жүктеп алу",
-  muteMicrophone: "Микрофон дыбысын өшіру",
 };

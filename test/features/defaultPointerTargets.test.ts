@@ -165,15 +165,43 @@ test("default player call strip pointer target accessibility", async ({ page }) 
         process.stdout.write(".");
       }
 
-      await page.locator(".default-player .strip .pill").click();
+      await page.locator(".default-player .strip .pill:not(.mic)").click();
     }
+  }
+
+  // German's Mute and Unmute are long. On a phone the pill keeps only its icon
+  // and its words become its label, and the strip still fits.
+  await page.evaluate(async (audio) => {
+    BeyondWords.Player.destroyAll();
+    const player = new BeyondWords.Player({ target: ".beyondwords-player" });
+    Object.assign(player, {
+      playerStyle: "default", widgetStyle: "none", embedMode: "agent", agentId: "agent_test", playerLanguage: "de",
+      agentQuestionsLimit: null, agentVoiceSecondsLimit: 600, content: [{ title: "A title", audio }],
+    });
+    player.target.style.maxWidth = "320px";
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }, audio);
+
+  await page.locator(".default-player .composer .voice").click();
+  await page.waitForFunction(() => document.querySelector(".default-player .strip .mic"), null, { timeout: 3000 });
+
+  const mic = page.locator(".default-player .strip .mic");
+  for (const label of ["Stummschalten", "Ton einschalten"]) {
+    if (label === "Ton einschalten") { await mic.click(); }
+    await page.waitForTimeout(150);
+
+    expect(await mic.getAttribute("aria-label"), "its words become its label").toEqual(label);
+    expect((await mic.textContent()).trim(), "and leave the pill").toEqual("");
+    expect(await stripProblems(page), `German at 320px: ${label}`).toEqual([]);
   }
 });
 
 // The strip's controls are pills and discs, so their corners are not theirs:
 // sample the centre and the middle of each edge, which are inside any of them.
-// The mic is smaller than a fingertip, so its 44px floor is sampled too, just
-// outside each edge: the counter and End must not take those presses.
+// The Mute pill is shorter than a fingertip, so its 44px floor is sampled too,
+// just above and below it, and on every side once it is down to its icon:
+// nothing else may take those presses.
 const stripProblems = async (page) => await page.evaluate(() => {
   const strip = document.querySelector(".default-player .strip");
   const style = getComputedStyle(strip);
@@ -208,13 +236,16 @@ const stripProblems = async (page) => await page.evaluate(() => {
 
   const mic = strip.querySelector(".mic");
   const box = mic.getBoundingClientRect();
-  if (box.width + 16 < 44 || box.height + 16 < 44) { problems.push(`the mic's floor is under 44px`); }
+  const iconOnly = mic.classList.contains("compact");
+  if ((iconOnly ? box.width + 16 : box.width) < 44 || box.height + 16 < 44) { problems.push(`the mic's floor is under 44px`); }
 
   [
-    ["left", box.x - 6, box.y + box.height / 2],
-    ["right", box.right + 6, box.y + box.height / 2],
     ["above", box.x + box.width / 2, box.y - 6],
     ["below", box.x + box.width / 2, box.bottom + 6],
+    ...(iconOnly ? [
+      ["left", box.x - 6, box.y + box.height / 2],
+      ["right", box.right + 6, box.y + box.height / 2],
+    ] : []),
   ].forEach(([at, px, py]) => {
     if (!hits(mic, px, py)) { problems.push(`the mic's floor ${at} it is taken by something else`); }
   });

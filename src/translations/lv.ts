@@ -36,6 +36,8 @@ export default {
   listening: "Klausās…",
   microphoneMuted: "Skaņa izslēgta",
   end: "Beigas",
+  mute: "Izslēgt skaņu",
+  unmute: "Ieslēgt skaņu",
   questionsRemaining: "Atlikuši {remaining} no {total}",
   startVoiceConversation: "Sāciet balss sarunu",
   stop: "Stop",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Pilnekrāna režīms",
   changePlaybackRate: "Mainīt atskaņošanas ātrumu",
   downloadAudio: "Lejupielādēt audio",
-  muteMicrophone: "Izslēgt mikrofona skaņu",
 };

@@ -36,6 +36,8 @@ export default {
   listening: "Dhagaysi…",
   microphoneMuted: "Aamusan",
   end: "Dhammaad",
+  mute: "Aamusi",
+  unmute: "Dib u daar",
   questionsRemaining: "{remaining} of {total} tagay",
   startVoiceConversation: "Bilow wada hadal cod ah",
   stop: "Jooji",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Muuqaalka shaashad buuxda ka dhig",
   changePlaybackRate: "Beddel xawaaraha ciyaarista",
   downloadAudio: "Soo deji codka",
-  muteMicrophone: "Aamusi makarafoonka",
 };

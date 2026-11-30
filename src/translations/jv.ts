@@ -36,6 +36,8 @@ export default {
   listening: "Ngrungokake…",
   microphoneMuted: "Mikrofon dipateni",
   end: "Pungkasan",
+  mute: "Pateni mikrofon",
+  unmute: "Uripake mikrofon",
   questionsRemaining: "{remaining} saka {total} sisa",
   startVoiceConversation: "Miwiti obrolan swara",
   stop: "mandeg",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Tuduhake video ing layar kebak",
   changePlaybackRate: "Ganti kacepetan muter",
   downloadAudio: "Undhuh audio",
-  muteMicrophone: "Pateni mikrofon",
 };

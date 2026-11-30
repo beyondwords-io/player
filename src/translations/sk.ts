@@ -36,6 +36,8 @@ export default {
   listening: "Počúvanie…",
   microphoneMuted: "Stlmené",
   end: "Koniec",
+  mute: "Stlmiť",
+  unmute: "Zrušiť stlmenie",
   questionsRemaining: "Zostáva {remaining} z {total}",
   startVoiceConversation: "Začnite hlasovú konverzáciu",
   stop: "Stop",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Celá obrazovka",
   changePlaybackRate: "Zmeniť rýchlosť prehrávania",
   downloadAudio: "Stiahnuť audio",
-  muteMicrophone: "Stlmiť mikrofón",
 };

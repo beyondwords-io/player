@@ -36,6 +36,8 @@ export default {
   listening: "Zuhören…",
   microphoneMuted: "Stummgeschaltet",
   end: "Ende",
+  mute: "Stummschalten",
+  unmute: "Ton einschalten",
   questionsRemaining: "{remaining} von {total} übrig",
   startVoiceConversation: "Starten Sie ein Sprachgespräch",
   stop: "Stopp",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Video im Vollbild anzeigen",
   changePlaybackRate: "Wiedergabegeschwindigkeit ändern",
   downloadAudio: "Audio herunterladen",
-  muteMicrophone: "Mikrofon stummschalten",
 };

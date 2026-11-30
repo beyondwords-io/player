@@ -36,6 +36,8 @@ export default {
   listening: "Lauschtert…",
   microphoneMuted: "Stommgeschalt",
   end: "Enn",
+  mute: "Stommschalten",
+  unmute: "Stomm ophiewen",
   questionsRemaining: "{remaining} vun {total} lénks",
   startVoiceConversation: "Start eng Stëmm Gespréich",
   stop: "Stop",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Video am Vollbild weisen",
   changePlaybackRate: "Ofspillvitesse änneren",
   downloadAudio: "Audio eroflueden",
-  muteMicrophone: "Mikrofon stommschalten",
 };

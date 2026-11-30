@@ -36,6 +36,8 @@ export default {
   listening: "กำลังฟัง...",
   microphoneMuted: "ปิดเสียงอยู่",
   end: "สิ้นสุด",
+  mute: "ปิดเสียง",
+  unmute: "เปิดเสียง",
   questionsRemaining: "เหลือ {remaining} จาก {total}",
   startVoiceConversation: "เริ่มการสนทนาด้วยเสียง",
   stop: "หยุด",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "ดูวิดีโอแบบเต็มหน้าจอ",
   changePlaybackRate: "เปลี่ยนความเร็วในการเล่น",
   downloadAudio: "ดาวน์โหลดเสียง",
-  muteMicrophone: "ปิดเสียงไมโครโฟน",
 };

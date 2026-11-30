@@ -36,6 +36,8 @@ export default {
   listening: "Lytter …",
   microphoneMuted: "Dempet",
   end: "Slutt",
+  mute: "Demp",
+  unmute: "Opphev demping",
   questionsRemaining: "{remaining} av {total} igjen",
   startVoiceConversation: "Start en talesamtale",
   stop: "Stopp",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Vis videoen i fullskjerm",
   changePlaybackRate: "Endre avspillingshastighet",
   downloadAudio: "Last ned lyd",
-  muteMicrophone: "Demp mikrofonen",
 };

@@ -36,6 +36,8 @@ export default {
   listening: "ٻڌي رهيو آهي…",
   microphoneMuted: "خاموش",
   end: "پڄاڻي",
+  mute: "خاموش ڪريو",
+  unmute: "آواز چالو ڪريو",
   questionsRemaining: "{remaining} مان {total} ڇڏي ويو",
   startVoiceConversation: "هڪ آواز گفتگو شروع ڪريو",
   stop: "روڪ",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "وڊيو فل اسڪرين ۾ ڏسو",
   changePlaybackRate: "پلي بيڪ جي رفتار تبديل ڪريو",
   downloadAudio: "آڊيو ڊائونلوڊ ڪريو",
-  muteMicrophone: "مائڪروفون خاموش ڪريو",
 };

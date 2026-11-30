@@ -36,6 +36,8 @@ export default {
   listening: "Đang nghe…",
   microphoneMuted: "Đã tắt tiếng",
   end: "Kết thúc",
+  mute: "Tắt tiếng",
+  unmute: "Bật tiếng",
   questionsRemaining: "{remaining} trong tổng số {total} còn lại",
   startVoiceConversation: "Bắt đầu cuộc trò chuyện bằng giọng nói",
   stop: "Dừng lại",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Xem video ở chế độ toàn màn hình",
   changePlaybackRate: "Thay đổi tốc độ phát",
   downloadAudio: "Tải âm thanh xuống",
-  muteMicrophone: "Tắt tiếng micrô",
 };

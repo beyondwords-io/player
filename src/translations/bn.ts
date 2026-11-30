@@ -36,6 +36,8 @@ export default {
   listening: "শোনা হচ্ছে...",
   microphoneMuted: "মিউট করা আছে",
   end: "শেষ",
+  mute: "মিউট করুন",
+  unmute: "আনমিউট করুন",
   questionsRemaining: "{total} এর মধ্যে {remaining} বাকি",
   startVoiceConversation: "একটি ভয়েস কথোপকথন শুরু করুন",
   stop: "থামো",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "ভিডিও ফুল স্ক্রিন করুন",
   changePlaybackRate: "প্লেব্যাকের গতি পরিবর্তন করুন",
   downloadAudio: "অডিও ডাউনলোড করুন",
-  muteMicrophone: "মাইক্রোফোন মিউট করুন",
 };

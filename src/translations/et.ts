@@ -36,6 +36,8 @@ export default {
   listening: "Kuulamine…",
   microphoneMuted: "Vaigistatud",
   end: "Lõpp",
+  mute: "Vaigista",
+  unmute: "Tühista vaigistus",
   questionsRemaining: "{remaining} {total}-st on jäänud",
   startVoiceConversation: "Alustage häälvestlust",
   stop: "Peatus",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Täisekraan",
   changePlaybackRate: "Muuda esituskiirust",
   downloadAudio: "Laadi helifail alla",
-  muteMicrophone: "Vaigista mikrofon",
 };

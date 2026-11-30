@@ -36,6 +36,8 @@ export default {
   listening: "Праслухоўванне...",
   microphoneMuted: "Мікрафон выключаны",
   end: "Канец",
+  mute: "Выключыць гук",
+  unmute: "Уключыць гук",
   questionsRemaining: "Засталося {remaining} з {total}",
   startVoiceConversation: "Пачаць галасавую размову",
   stop: "Стоп",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Разгарнуць відэа на ўвесь экран",
   changePlaybackRate: "Змяніць хуткасць прайгравання",
   downloadAudio: "Спампаваць аўдыя",
-  muteMicrophone: "Выключыць мікрафон",
 };

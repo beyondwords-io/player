@@ -36,6 +36,8 @@ export default {
   listening: "듣는 중…",
   microphoneMuted: "음소거됨",
   end: "끝",
+  mute: "음소거",
+  unmute: "음소거 해제",
   questionsRemaining: "{total} 중 {remaining} 남음",
   startVoiceConversation: "음성 대화 시작",
   stop: "중지",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "동영상 전체화면으로 보기",
   changePlaybackRate: "재생 속도 변경",
   downloadAudio: "오디오 다운로드",
-  muteMicrophone: "마이크 음소거",
 };

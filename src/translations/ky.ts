@@ -36,6 +36,8 @@ export default {
   listening: "Угууда…",
   microphoneMuted: "Үнү өчүрүлгөн",
   end: "Аягы",
+  mute: "Үнүн өчүрүү",
+  unmute: "Үнүн күйгүзүү",
   questionsRemaining: "{total} ичинен {remaining} калды",
   startVoiceConversation: "Үн сүйлөшүүсүн баштаңыз",
   stop: "Токто",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Видеону толук экранга чыгаруу",
   changePlaybackRate: "Ойнотуу ылдамдыгын өзгөртүү",
   downloadAudio: "Аудиону жүктөп алуу",
-  muteMicrophone: "Микрофондун үнүн өчүрүү",
 };

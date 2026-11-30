@@ -36,6 +36,8 @@ export default {
   listening: "Ana saurare…",
   microphoneMuted: "An kashe makirufo",
   end: "Ƙarshe",
+  mute: "Kashe makirufo",
+  unmute: "Kunna makirufo",
   questionsRemaining: "{remaining} na {total} hagu",
   startVoiceConversation: "Fara tattaunawar murya",
   stop: "Tsaya",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Nuna bidiyo a cikakken allo",
   changePlaybackRate: "Canza saurin kunnawa",
   downloadAudio: "Sauke sauti",
-  muteMicrophone: "Kashe makirufo",
 };

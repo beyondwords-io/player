@@ -36,6 +36,8 @@ export default {
   listening: "Nakikinig...",
   microphoneMuted: "Naka-mute",
   end: "Tapusin",
+  mute: "I-mute",
+  unmute: "I-unmute",
   questionsRemaining: "{remaining} ng {total} ang natitira",
   startVoiceConversation: "Magsimula ng voice conversation",
   stop: "Tumigil ka",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "Gawing full screen ang video",
   changePlaybackRate: "Baguhin ang bilis ng playback",
   downloadAudio: "I-download ang audio",
-  muteMicrophone: "I-mute ang mikropono",
 };

@@ -36,6 +36,8 @@ export default {
   listening: "מקשיב...",
   microphoneMuted: "מושתק",
   end: "סוף",
+  mute: "השתק",
+  unmute: "בטל השתקה",
   questionsRemaining: "נותרו {remaining} מתוך {total}",
   startVoiceConversation: "התחל שיחה קולית",
   stop: "עצור",
@@ -66,5 +68,4 @@ export default {
   maximizeVideo: "הצגת הסרטון במסך מלא",
   changePlaybackRate: "שינוי מהירות ההפעלה",
   downloadAudio: "הורדת האודיו",
-  muteMicrophone: "השתקת המיקרופון",
 };
