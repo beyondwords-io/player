@@ -116,7 +116,10 @@
   // is sized in em against it (the player resets every element to "medium",
   // the reader's own default), so the bar's text widths grow by this much.
   let fontScale = 1;
-  let tight = false;
+  // 0: the bar fits; 1: the column has given up its floor; 2: the time has
+  // folded away too. See fitBar.
+  let squeeze = 0;
+  let barWidth = 0;
   let queueOpen = false;
   let appliedPlaylistStyle;
   let chatOpen = false;
@@ -254,36 +257,60 @@
 
   // Once the planner has given everything away, a narrow enough bar can still
   // overflow: the column's floor and the time label are all that is left, and
-  // Chat is pushed off the edge. Then the column gives up its floor and the
-  // time folds into the progress slider, which still announces it. This is
-  // measured rather than planned, because the planner's widths are generous
-  // on purpose and the time should only go when it really does not fit.
+  // Chat is pushed off the edge. Then the column first gives up its floor, and
+  // only if that is not enough does the time fold into the progress slider,
+  // which still announces it. This is measured rather than planned, because
+  // the planner's widths are generous on purpose and the time should only go
+  // when it really does not fit.
   //
   // Only the latest check counts: an earlier one resuming after it would
   // measure the folded bar, find that it fits, and unfold it again.
   let fitRun = 0;
   const fitBar = async () => {
     const run = ++fitRun;
-    tight = false;
-    await tick();
-    if (run !== fitRun) { return; }
-    tight = barOverflows(barElement);
+
+    for (const level of [0, 1]) {
+      squeeze = level;
+      await tick();
+      if (run !== fitRun || !barCrowded(barElement)) { return; }
+    }
+
+    squeeze = 2;
   };
 
+  const rightmost = (elements) => Math.max(...[...elements].map((element) => element.getBoundingClientRect().right));
+
   // Content running into the bar's own end padding counts: scrollWidth only
-  // notices once it passes the edge.
-  const barOverflows = (bar) => {
-    if (!bar?.lastElementChild) { return false; }
+  // notices once it passes the edge. Rects are scaled by any transform or zoom
+  // on the page and computed padding is not, so the padding is scaled to match.
+  // A hidden bar has no box to measure, so it is never crowded.
+  const barCrowded = (bar) => {
+    const box = bar?.getBoundingClientRect();
+    if (!box?.width || !bar.offsetWidth || !bar.lastElementChild) { return false; }
 
-    const box = bar.getBoundingClientRect();
-    const end = box.right - (parseFloat(getComputedStyle(bar).paddingRight) || 0);
-    const reach = Math.max(...[...bar.children].map((child) => child.getBoundingClientRect().right));
+    const scale = box.width / bar.offsetWidth;
+    const end = box.right - (parseFloat(getComputedStyle(bar).paddingRight) || 0) * scale;
+    if (rightmost(bar.children) > end + 0.5) { return true; }
 
-    return reach > end + 0.5;
+    // Without its floor the column can get narrower than the time beside the
+    // title or track, which then runs out of the column into the controls.
+    const column = bar.querySelector(".title-col");
+    if (!column) { return false; }
+
+    const columnEnd = column.getBoundingClientRect().right;
+    return [...column.querySelectorAll(".title-row, .progress-row")].some((row) => rightmost(row.children) > columnEnd + 0.5);
+  };
+
+  // The bar's own width, so a bar that was hidden, or that has only just been
+  // created, is checked again once it has a size.
+  const observeBarWidth = (node) => {
+    const observer = new ResizeObserver(() => { barWidth = node.clientWidth; });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
   };
 
   $: timeChars = timeLabel.length;
-  $: width, fontScale, layout, isStopped, isAdvert, offline, playingTitle, timeChars, showTierCta, fitBar();
+  $: width, barWidth, barElement, fontScale, layout, isStopped, isAdvert, offline, playingTitle, timeChars, showTierCta, fitBar();
 
   $: showPersistentChipInRow = layout.chip;
   $: foldSkips = !layout.skips;
@@ -697,7 +724,7 @@
       ctaUrl={agentCtaHref}
       showSlashButton={false} />
   {:else}
-  <div class="bar" class:compact={foldSkips} bind:this={barElement}>
+  <div class="bar" class:compact={foldSkips} bind:this={barElement} use:observeBarWidth>
     <Visibility {onEvent} enabled={!isWidget} bind:isVisible bind:relativeY bind:absoluteY>
       <DefaultPlayPauseButton label={isTitleOnly ? tierCtaText : playPauseLabel} onToggle={handlePlayPause} playing={isPlaying} {tokens} />
     </Visibility>
@@ -722,7 +749,8 @@
       {stoppedTitle}
       {tierCtaText}
       {timeLabel}
-      {tight}
+      tight={squeeze > 0}
+      foldTime={squeeze > 1}
       {tokens}
       {versionLabel} />
 
@@ -866,6 +894,10 @@
     margin: 0;
     padding: 0;
     border: none;
+    /* The style reset skips .animating elements, and the player is one while
+       it flies in or a panel unfolds. Its text size, which the fold plan
+       scales by, must still be the reader's rather than the host page's. */
+    font-size: medium;
   }
 
   .default-player :global(*) {

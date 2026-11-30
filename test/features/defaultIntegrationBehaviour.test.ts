@@ -623,7 +623,13 @@ test("default player narrow width and text size behaviour", async ({ page, brows
 
     const bar = document.querySelector(".default-player .bar");
     const end = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight);
-    const reach = Math.max(...[...bar.children].map((child) => child.getBoundingClientRect().right));
+    const rightmost = (elements) => Math.max(...[...elements].map((element) => element.getBoundingClientRect().right));
+
+    // Nothing runs past the bar's padding, and nothing in the title column,
+    // such as the time, runs out of the column into the controls.
+    const column = bar.querySelector(".title-col");
+    const rows = [...column.querySelectorAll(".title-row, .progress-row")];
+    const columnFits = rows.every((row) => rightmost(row.children) <= column.getBoundingClientRect().right + 0.5);
 
     // How much of the disclosure is on screen, against the width its text
     // needs on one line in its own font. An ellipsis or a clip would leave
@@ -640,12 +646,14 @@ test("default player narrow width and text size behaviour", async ({ page, brows
 
     const time = bar.querySelector(".time");
     const size = (element) => element && parseFloat(getComputedStyle(element).fontSize);
+    const attribution = document.querySelector(".default-player .caption > .caption-link");
 
     return {
       where: `${playbackState} at ${width}px with ${font}px text`,
-      fits: reach <= end + 0.5,
+      fits: rightmost(bar.children) <= end + 0.5 && columnFits,
       disclosureWhole: shown >= needed - 1.5,
       disclosureLines: lines.length,
+      attributionBelow: attribution.getBoundingClientRect().top >= lines.at(-1).bottom - 1,
       time: !!time,
       timeSize: size(time),
       captionSize: size(disclosure),
@@ -672,10 +680,86 @@ test("default player narrow width and text size behaviour", async ({ page, brows
 
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: 16, fixed: 13 } });
 
-  // At the usual size the time only folds when it has to.
-  expect((await check(16, 254, "playing")).time, "folded below ~257px").toEqual(false);
+  // At the usual size the time only folds when it has to: the column gives up
+  // its floor first.
   expect((await check(16, 320, "playing")).time, "kept where it fits").toEqual(true);
-  expect((await check(16, 200, "stopped")).disclosureLines, "the disclosure wraps rather than truncates").toBeGreaterThan(1);
+  expect((await check(16, 254, "playing")).time, "kept once the column gives up its floor").toEqual(true);
+  expect((await check(16, 200, "playing")).time, "folded once nothing else is left").toEqual(false);
+
+  // The disclosure wraps rather than truncates, beside the attribution while
+  // there is room and above it once there is not.
+  const wide = await check(16, 480, "stopped");
+  const narrow = await check(16, 200, "stopped");
+  expect(wide.attributionBelow, "the attribution shares the disclosure's line when wide").toEqual(false);
+  expect(narrow.disclosureLines, "the disclosure wraps").toBeGreaterThan(1);
+  expect(narrow.attributionBelow, "the attribution has its own line when narrow").toEqual(true);
+});
+
+test("default player bar fit is not thrown by the host page", async ({ page }) => {
+  const check = async (width, { hostStyle = "", hiddenFirst = false, props = {} } = {}) => await page.evaluate(async ([width, hostStyle, hiddenFirst, props, audio]) => {
+    BeyondWords.Player.destroyAll();
+    const target = document.querySelector(".beyondwords-player");
+    target.setAttribute("style", `max-width: ${width}px; ${hostStyle}`);
+    if (hiddenFirst) { target.style.display = "none"; }
+
+    const player = new BeyondWords.Player({ target });
+    Object.assign(player, {
+      playerStyle: "default",
+      widgetStyle: "none",
+      embedMode: "audio-agent",
+      agentId: "agent_test",
+      content: [{ title: "A reasonable length podcast title", audio }],
+      duration: 412,
+      currentTime: 65,
+      playbackState: "playing",
+      ...props,
+    });
+
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    if (hiddenFirst) {
+      target.style.display = "";
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+
+    const bar = document.querySelector(".default-player .bar");
+    const caption = document.querySelector(".default-player .caption");
+    const result = {
+      speed: !!bar?.querySelector(".speed-button"),
+      time: !!bar?.querySelector(".time:not(.visually-hidden)"),
+      timeStatus: bar?.querySelector(".time[role=status]")?.textContent ?? null,
+      captionHeight: caption?.getBoundingClientRect().height,
+    };
+
+    target.setAttribute("style", "");
+    return result;
+  }, [width, hostStyle, hiddenFirst, props, audio]);
+
+  await page.evaluate(() => { window.disableAnimation = false; });
+
+  // The host's text size is not the reader's: the player plans its bar as if
+  // the host had none, even while it is still flying in.
+  const plain = await check(460);
+  expect((await check(460, { hostStyle: "font-size: 20px" })).speed, "a larger host font").toEqual(plain.speed);
+  expect((await check(440, { hostStyle: "font-size: 14px" })).speed, "a smaller host font").toEqual((await check(440)).speed);
+
+  // A page scaled down by a transform or zoom has room for the same bar.
+  expect((await check(512, { hostStyle: "transform: scale(0.8); transform-origin: 0 0" })).time, "a transform").toEqual(true);
+  expect((await check(512, { hostStyle: "zoom: 0.8" })).time, "a zoom").toEqual(true);
+
+  // A player that was hidden when it was set up is fitted once it is shown.
+  expect((await check(600, { hiddenFirst: true })).time, "shown after being hidden").toEqual(true);
+
+  // A folded advert countdown is hidden from view but still announced.
+  const advert = await check(180, { props: { adverts: [{ clickThroughUrl: "https://example.com", audio }], advertIndex: 0, duration: 15 } });
+  expect(advert.time, "the advert's time is folded").toEqual(false);
+  expect(advert.timeStatus, "and still announced").toContain("left");
+
+  // A linked disclosure is as tall without the attribution as with it.
+  const linked = { disclosureText: "Narrated by an AI voice.", disclosureLink: "https://example.com" };
+  const withLogo = await check(512, { props: { ...linked, logoIconEnabled: true } });
+  const withoutLogo = await check(512, { props: { ...linked, logoIconEnabled: false } });
+  expect(withoutLogo.captionHeight, "the caption's height").toEqual(withLogo.captionHeight);
 });
 
 const playback = async (page) => page.evaluate(() => BeyondWords.Player.instances()[0].playbackState);
