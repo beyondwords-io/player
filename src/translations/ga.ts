@@ -14,6 +14,7 @@ export default {
   queue: "scuaine",
   askAgent: "Fiafraigh {name}",
   askAboutThisArticle: "Iarr ar an alt seo, nó aon rud atá clúdaithe againn",
+  askAboutAnythingWeveCovered: "Cuir ceist faoi aon rud atá clúdaithe againn",
   timeLeft: "{time} fágtha",
   advertisement: "Fógra",
   advertisementAbbreviation: "AD",

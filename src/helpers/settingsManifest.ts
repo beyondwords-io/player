@@ -146,6 +146,8 @@ const settingsManifest = [
   { key: "accessCtaUrl", group: "Access", control: "text", default: undefined, cleared: null, api: "access_tier.cta_url", appliesTo: "default" },
 
   { key: "embedMode", group: "Agent", control: "select", options: ["audio", "audio-agent", "agent"], default: "audio", api: "embed_mode", appliesTo: "default" },
+  { key: "showAgentWithoutContent", group: "Agent", control: "select", options: bool, default: false, refetch: true, appliesTo: "default",
+    needs: "a page with no BeyondWords content, and a project whose agent is on and offered in the widget" },
   { key: "agentId", group: "Agent", control: "text", default: undefined, cleared: null, api: "conversational_agent.elevenlabs_agent_id", appliesTo: "default",
     needs: "a public ElevenLabs agent id for the live agent connection" },
   { key: "agentSessionConfig", group: "Agent", readOnly: true, default: {}, api: "conversational_agent" },

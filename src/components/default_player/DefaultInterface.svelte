@@ -329,9 +329,11 @@
   $: isAdvert && (chatOpen = false);
   $: chatDisabled = !agentTextAvailable && !agentVoiceAvailable;
   $: agentOnly = embedMode === "agent";
+  // Without content there is no article to ask about, only the archive.
+  $: hasContent = content.length > 0;
   $: agentPrompt = agentName
     ? translate("askAgent").replace("{name}", agentName)
-    : translate("askAboutThisArticle");
+    : translate(hasContent ? "askAboutThisArticle" : "askAboutAnythingWeveCovered");
 
   $: playPauseLabel = isPlaying ? translate("pauseAudio") : translate("playAudio");
 
@@ -655,6 +657,7 @@
       {shortcuts}
       ctaText={agentCta}
       ctaUrl={agentCtaHref}
+      {hasContent}
       showSlashButton={false} />
   {:else}
   <div class="bar" class:compact={foldSkips}>

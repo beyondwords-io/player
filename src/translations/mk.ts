@@ -14,6 +14,7 @@ export default {
   queue: "Ред",
   askAgent: "Прашај {name}",
   askAboutThisArticle: "Прашајте за овој напис или нешто што го опфативме",
+  askAboutAnythingWeveCovered: "Прашајте за сè што го опфативме",
   timeLeft: "Преостана {time}",
   advertisement: "Оглас",
   advertisementAbbreviation: "АД",

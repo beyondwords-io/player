@@ -14,6 +14,7 @@ export default {
   queue: "coadă",
   askAgent: "Întrebați {name}",
   askAboutThisArticle: "Întrebați despre acest articol sau despre orice am acoperit",
+  askAboutAnythingWeveCovered: "Întrebați despre orice am acoperit",
   timeLeft: "{time} rămase",
   advertisement: "Reclamă",
   advertisementAbbreviation: "AD",

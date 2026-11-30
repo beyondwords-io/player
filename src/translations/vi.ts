@@ -14,6 +14,7 @@ export default {
   queue: "Hàng đợi",
   askAgent: "Hỏi {name}",
   askAboutThisArticle: "Hỏi về bài viết này hoặc bất cứ điều gì chúng tôi đã đề cập",
+  askAboutAnythingWeveCovered: "Hỏi về bất cứ điều gì chúng tôi đã đề cập",
   timeLeft: "Còn {time}",
   advertisement: "quảng cáo",
   advertisementAbbreviation: "QUẢNG CÁO",

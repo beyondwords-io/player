@@ -14,6 +14,7 @@ export default {
   queue: "Järjekord",
   askAgent: "Küsi kasutajalt {name}",
   askAboutThisArticle: "Küsige selle artikli või muu kohta, mida oleme käsitlenud",
+  askAboutAnythingWeveCovered: "Küsige kõige kohta, mida oleme käsitlenud",
   timeLeft: "{time} jäänud",
   advertisement: "Reklaam",
   advertisementAbbreviation: "AD",

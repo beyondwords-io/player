@@ -14,6 +14,7 @@ export default {
   queue: "Queue",
   askAgent: "Ask {name}",
   askAboutThisArticle: "Ask about this article, or anything we've covered",
+  askAboutAnythingWeveCovered: "Ask about anything we've covered",
   timeLeft: "{time} left",
   advertisement: "Advertisement",
   advertisementAbbreviation: "AD",

@@ -14,6 +14,7 @@ export default {
   queue: "Wachtrij",
   askAgent: "Vraag het aan {name}",
   askAboutThisArticle: "Vraag naar dit artikel of naar iets dat we hebben besproken",
+  askAboutAnythingWeveCovered: "Vraag naar alles wat we hebben besproken",
   timeLeft: "Nog {time}",
   advertisement: "Advertentie",
   advertisementAbbreviation: "ADVERTENTIE",

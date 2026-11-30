@@ -79,6 +79,11 @@ const appendContinuousPlaybackContentFromApi = async (player) => {
   set(player, "playlistStyle", "hide");
 };
 
+// The latest request per player. Identifiers can change while a lookup is in
+// flight (a single-page app moving on), and the response for the old ones
+// must not overwrite the new.
+const latestRequests = new WeakMap<object, object>();
+
 const setPropsFromApi = async (player) => {
   if (!player.playerApiUrl || !player.projectId) { return; }
 
@@ -90,7 +95,12 @@ const setPropsFromApi = async (player) => {
     return;
   }
 
+  const request = {};
+  latestRequests.set(player, request);
+  const superseded = () => latestRequests.get(player) !== request;
+
   const accessToken = await getAccessToken(player);
+  if (superseded()) { return; }
   const client = new PlayerApiClient({
     playerApiUrl: player.playerApiUrl,
     accessToken: accessToken,
@@ -107,16 +117,36 @@ const setPropsFromApi = async (player) => {
     continuousPlaybackMode: player.continuousPlaybackMode,
     wordHighlightsEnabled: player.wordHighlightsEnabled,
   });
-  const data = await fetchData(client, identifiers).catch(() => {});
+  let lookupStatus;
+  const data = await fetchData(client, identifiers).catch((error) => { lookupStatus = error?.status; });
+  if (superseded()) { return; }
+
+  // Nothing matched. An embed that wants the agent anyway asks for the
+  // project on its own, unless the response it has already carries it. Only
+  // an answer that found nothing counts: an API that could not be reached is
+  // no reason to put the agent where an article may be.
+  const nothingMatched = data !== undefined || lookupStatus === 404;
+  const projectData = !hasContent(data) && nothingMatched && wantsAgentWithoutContent(player)
+    ? (data?.settings ? data : await client.byProject().catch(() => {}))
+    : undefined;
+  if (superseded()) { return; }
 
   // Kept for tooling (see the control panel): the response verbatim, the URL it
   // came from, and every value the API tried to set. Also set when no content
   // came back, so a 404 or an empty response is still inspectable.
-  player.apiPayload = data;
+  player.apiPayload = projectData || data;
   player.apiRequestUrl = client.lastRequestUrl;
   player.apiProps = {};
 
-  if (!data?.content) { handleNoContent(player); return; }
+  if (!hasContent(data)) {
+    if (agentServedWithoutContent(player, projectData)) {
+      handleAgentWithoutContent(player, projectData);
+    } else {
+      handleNoContent(player);
+    }
+
+    return;
+  }
 
   // The player allows you to override props from the API by adding them in the script tag.
   // For example, you could add { backgroundCollor: "yellow" } to set a different color.
@@ -124,7 +154,42 @@ const setPropsFromApi = async (player) => {
   // If player.backgroundColor is changed again later and a new API request is made, this
   // change will only persist if it was initially overridden in the script tag.
   setProps(player, data);
+
+  // Cleared only once the content is in place, so the interface never sees a
+  // moment with neither content nor the agent to show (see
+  // handleAgentWithoutContent).
+  player.showingAgentWithoutContent = false;
   handleContent(player);
+};
+
+// An empty list is no content too: treating it as content would announce
+// ContentAvailable for nothing and leave the default style's skeleton up.
+const hasContent = (data) => Array.isArray(data?.content) && data.content.length > 0;
+
+// The embed asks for the agent on pages BeyondWords has no content for:
+// alongside audio where there is some (showAgentWithoutContent), or as the
+// agent-only embed, which has nothing to play wherever it is.
+const wantsAgentWithoutContent = (player) => (
+  player.showAgentWithoutContent === true || player.initialProps?.embedMode === "agent"
+);
+
+// Only an agent the project actually serves, offered in the widget, in the
+// default style the agent lives in. An agentId in the embed cannot switch on
+// an agent the dashboard has switched off.
+const agentServedWithoutContent = (player, data) => {
+  if (!data?.settings || !data.conversational_agent?.elevenlabs_agent_id) { return false; }
+
+  // Read the embed's overrides the way set() applies them: any defined value
+  // wins, null included. An embed can turn the agent off, but not on.
+  const resolved = (key, apiValue) => (
+    typeof player.initialProps?.[key] !== "undefined" ? player.initialProps[key] : apiValue
+  );
+
+  const agentId = resolved("agentId", data.conversational_agent.elevenlabs_agent_id);
+  const playerStyle = resolved("playerStyle", data.settings.player_style);
+  const embedMode = resolved("embedMode", data.settings.embed_mode);
+
+  return !!agentId && playerStyle === "default" && !!embedMode && embedMode !== "audio";
 };
 
 const identifiersArray = (player) => {
@@ -150,6 +215,7 @@ const fetchData = (client, identifiers) => {
 };
 
 const handleNoContent = (player) => {
+  player.showingAgentWithoutContent = false;
   resetSomeProps(player);
   setContentProp(player);
   setAdvertsProp(player);
@@ -166,6 +232,26 @@ const handleNoContent = (player) => {
   player.onEvent?.(newEvent({
     type: "NoContentAvailable",
     description: "No published and processed content is available for the identifiers.",
+    initiatedBy: "browser",
+  }));
+};
+
+// The project's look, agent and access tier, with nothing to play: no
+// content, and none of the adverts or intros that go with content. The event
+// is not NoContentAvailable, so an embed that hides itself on that event does
+// not hide the agent it asked for.
+//
+// The flag goes up before the content goes: every assignment re-renders, and
+// a moment with no content and no flag would unmount the interface mid-update.
+// Svelte then brings the half-removed one back with stale props and a stuck
+// outro that swallows every click.
+const handleAgentWithoutContent = (player, data) => {
+  player.showingAgentWithoutContent = true;
+  setProps(player, { ...data, content: [], ads: [], settings: { ...data.settings, intros_outros: [] } });
+
+  player.onEvent?.(newEvent({
+    type: "AgentAvailableWithoutContent",
+    description: "No content matched the identifiers, so the player shows the project's agent on its own.",
     initiatedBy: "browser",
   }));
 };

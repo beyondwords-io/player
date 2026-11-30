@@ -14,6 +14,7 @@ export default {
   queue: "قطار",
   askAgent: "پڇو {name}",
   askAboutThisArticle: "هن مضمون جي باري ۾ پڇو، يا جيڪو اسان ڍڪيو آهي",
+  askAboutAnythingWeveCovered: "ڪنهن به شيءِ جي باري ۾ پڇو جنهن جو اسان احاطو ڪيو آهي",
   timeLeft: "{time} ڇڏي ويو",
   advertisement: "اشتهار",
   advertisementAbbreviation: "ع",

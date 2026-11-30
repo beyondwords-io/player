@@ -14,6 +14,7 @@ export default {
   queue: "Кезек",
   askAgent: "{name} сура",
   askAboutThisArticle: "Бул макала же биз камтыган нерселер жөнүндө сураңыз",
+  askAboutAnythingWeveCovered: "Биз камтыган каалаган нерсе жөнүндө сураңыз",
   timeLeft: "{time} калды",
   advertisement: "Жарнама",
   advertisementAbbreviation: "AD",

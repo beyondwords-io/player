@@ -14,6 +14,7 @@ export default {
   queue: "Red",
   askAgent: "Pitaj {name}",
   askAboutThisArticle: "Pitajte o ovom članku ili bilo čemu što smo pokrili",
+  askAboutAnythingWeveCovered: "Pitajte o bilo čemu što smo obradili",
   timeLeft: "Ostalo je {time}",
   advertisement: "Oglas",
   advertisementAbbreviation: "AD",

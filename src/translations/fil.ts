@@ -14,6 +14,7 @@ export default {
   queue: "Nakapila",
   askAgent: "Tanungin si {name}",
   askAboutThisArticle: "Magtanong tungkol sa artikulong ito, o anumang natalakay namin",
+  askAboutAnythingWeveCovered: "Magtanong tungkol sa anumang natalakay namin",
   timeLeft: "{time} ang natitira",
   advertisement: "Advertisement",
   advertisementAbbreviation: "AD",

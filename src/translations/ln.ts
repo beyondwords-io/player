@@ -14,6 +14,7 @@ export default {
   queue: "Molongo ya kosala",
   askAgent: "Tuna {name} .",
   askAboutThisArticle: "Tuna na ntina ya lisolo oyo, to eloko nyonso oyo tolobeli",
+  askAboutAnythingWeveCovered: "Tuna na ntina ya eloko nyonso oyo tolobeli",
   timeLeft: "{time} etikali",
   advertisement: "Piblisite ya kosala",
   advertisementAbbreviation: "T.B",

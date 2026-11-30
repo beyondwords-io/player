@@ -13,6 +13,7 @@ export default {
   queue: "佇列",
   askAgent: "詢問 {name}",
   askAboutThisArticle: "詢問本文或我們涵蓋的任何內容",
+  askAboutAnythingWeveCovered: "詢問我們涵蓋的任何內容",
   timeLeft: "還剩 {time}",
   advertisement: "廣告",
   advertisementAbbreviation: "AD",

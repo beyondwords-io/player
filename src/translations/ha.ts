@@ -14,6 +14,7 @@ export default {
   queue: "layi",
   askAgent: "Tambayi {name}",
   askAboutThisArticle: "Tambayi game da wannan labarin, ko wani abu da muka rufe",
+  askAboutAnythingWeveCovered: "Tambayi game da duk wani abu da muka ruwaito",
   timeLeft: "{time} hagu",
   advertisement: "Talla",
   advertisementAbbreviation: "AD",

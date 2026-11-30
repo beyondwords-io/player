@@ -14,6 +14,7 @@ export default {
   queue: "ക്യൂ",
   askAgent: "{name} ചോദിക്കുക",
   askAboutThisArticle: "ഈ ലേഖനത്തെക്കുറിച്ചോ ഞങ്ങൾ കവർ ചെയ്‌തിരിക്കുന്ന എന്തിനെക്കുറിച്ചോ ചോദിക്കുക",
+  askAboutAnythingWeveCovered: "ഞങ്ങൾ കവർ ചെയ്‌തിരിക്കുന്ന എന്തിനെക്കുറിച്ചും ചോദിക്കുക",
   timeLeft: "{time} ശേഷിക്കുന്നു",
   advertisement: "പരസ്യം",
   advertisementAbbreviation: "എ.ഡി",

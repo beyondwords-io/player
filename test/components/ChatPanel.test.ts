@@ -241,4 +241,24 @@ describe("ChatPanel", () => {
       component.$destroy();
     });
   });
+
+  it("invites questions about the archive when there is no article", async () => {
+    const target = document.createElement("div");
+    const component = new ChatPanel({
+      target,
+      props: { tokens: { radius: {} }, agentClient: new MockAgentClient(), hasContent: false },
+    });
+
+    expect(target.querySelector("input").placeholder).toEqual("Ask about anything we've covered…");
+
+    component.$set({ hasContent: true });
+    await tick();
+    expect(target.querySelector("input").placeholder).toEqual("Ask about this article, or anything we've covered…");
+
+    // The publisher's own placeholder wins either way.
+    component.$set({ hasContent: false, agentPlaceholder: "Ask our newsroom" });
+    await tick();
+    expect(target.querySelector("input").placeholder).toEqual("Ask our newsroom");
+    component.$destroy();
+  });
 });

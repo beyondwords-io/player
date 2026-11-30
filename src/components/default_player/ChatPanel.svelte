@@ -30,6 +30,8 @@
   export let ctaUrl: string | undefined = undefined;
   export let shortcuts: string[] = [];
   export let showSlashButton = true;
+  // The agent-only embed can stand on a page with no article to ask about.
+  export let hasContent = true;
 
   let input = "";
   let threadElement: HTMLDivElement | undefined;
@@ -46,7 +48,7 @@
   $: inCall = kind === "voice" && status !== "connecting";
   $: muted = $agentClient.muted;
 
-  $: placeholder = agentPlaceholder || `${translate("askAboutThisArticle")}…`;
+  $: placeholder = agentPlaceholder || `${translate(hasContent ? "askAboutThisArticle" : "askAboutAnythingWeveCovered")}…`;
 
   // The two allowances are independent. null is unlimited, zero disables that
   // mode, and only both modes being unavailable locks the whole agent.

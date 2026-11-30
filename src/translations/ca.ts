@@ -14,6 +14,7 @@ export default {
   queue: "Cua",
   askAgent: "Pregunta a {name}",
   askAboutThisArticle: "Pregunteu sobre aquest article o sobre qualsevol cosa que hem cobert",
+  askAboutAnythingWeveCovered: "Pregunteu sobre qualsevol cosa que hem cobert",
   timeLeft: "Queden {time}",
   advertisement: "Anunci",
   advertisementAbbreviation: "AD",

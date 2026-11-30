@@ -14,6 +14,7 @@ export default {
   queue: "Safka",
   askAgent: "Waydii {name}",
   askAboutThisArticle: "Weydii maqaalkan, ama wax kasta oo aanu ka hadalnay",
+  askAboutAnythingWeveCovered: "Weydii wax kasta oo aanu ka hadalnay",
   timeLeft: "{time} hadhay",
   advertisement: "Xayeysiis",
   advertisementAbbreviation: "AD",

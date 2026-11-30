@@ -14,6 +14,7 @@ export default {
   queue: "คิว",
   askAgent: "ถาม {name}",
   askAboutThisArticle: "ถามเกี่ยวกับบทความนี้หรือสิ่งที่เราได้กล่าวถึง",
+  askAboutAnythingWeveCovered: "ถามเกี่ยวกับสิ่งใดก็ได้ที่เราได้กล่าวถึง",
   timeLeft: "เหลืออีก {time}",
   advertisement: "โฆษณา",
   advertisementAbbreviation: "ค.ศ",
