@@ -214,6 +214,9 @@ const fetchData = (client, identifiers) => {
   if (identifier.source_url)  { return client.bySourceUrl(identifier.source_url); }
 };
 
+// agentSwitchedOff is left as the last response had it: with no content there
+// is no agent to show either way, and the loading skeleton for the next page
+// goes by what the project was last known to have.
 const handleNoContent = (player) => {
   player.showingAgentWithoutContent = false;
   resetSomeProps(player);
@@ -346,7 +349,12 @@ const setProps = (player, data) => {
   set(player, "agentQuestionsLimit", playerAgent?.questions_limit);
   set(player, "agentVoiceSecondsLimit", playerAgent?.seconds_limit);
 
-  // Key always present; the id only when the project's agent is enabled.
+  // Key always present; the id only when the project's agent is enabled. A
+  // response with the key but no id says the dashboard has the agent off.
+  // That is kept apart from agentId, which an embed may override, because an
+  // embed's own agentId cannot switch the agent back on (see hasAgent in
+  // Player.svelte), and a later response may switch it on again.
+  player.agentSwitchedOff = "conversational_agent" in data && !data.conversational_agent?.elevenlabs_agent_id;
   set(player, "agentId", data.conversational_agent?.elevenlabs_agent_id ?? undefined);
   set(player, "agentName", data.conversational_agent?.name);
   set(player, "agentSessionConfig", agentSessionConfig(data.conversational_agent));

@@ -206,6 +206,40 @@ describe("setPropsFromApi", () => {
       expect(player.apiProps.agentId).toBeUndefined();
     });
 
+    it("records when the project's agent is switched off, apart from agentId", async () => {
+      // The dashboard has the agent off: the saved agent embed mode still
+      // arrives, with the key but no id.
+      const player = mockPlayer({ agentId: "agent_from_embed" });
+      mocks.fetchJson.mockResolvedValueOnce({
+        ...payload,
+        settings: { ...payload.settings, embed_mode: "agent" },
+        conversational_agent: { elevenlabs_agent_id: null, name: null },
+      });
+      await setPropsFromApi(player);
+
+      expect(player.agentSwitchedOff).toEqual(true);
+      expect(player.embedMode).toEqual("agent");
+      // The embed's agentId is kept as an override, so a later response with
+      // the agent on can use it again; the flag is what keeps the chat away.
+      expect(player.agentId).toEqual("agent_from_embed");
+
+      mocks.fetchJson.mockResolvedValueOnce({ ...payload, conversational_agent: { elevenlabs_agent_id: "agent_123" } });
+      await setPropsFromApi(player);
+      expect(player.agentSwitchedOff).toEqual(false);
+
+      // A response without the key says nothing either way.
+      mocks.fetchJson.mockResolvedValueOnce({ ...payload });
+      await setPropsFromApi(player);
+      expect(player.agentSwitchedOff).toEqual(false);
+
+      // A page with no content keeps what the project was last known to have.
+      mocks.fetchJson.mockResolvedValueOnce({ ...payload, conversational_agent: { elevenlabs_agent_id: null } });
+      await setPropsFromApi(player);
+      mocks.fetchJson.mockResolvedValueOnce({ content: null });
+      await setPropsFromApi(player);
+      expect(player.agentSwitchedOff).toEqual(true);
+    });
+
     it("maps the new settings, access tier and agent metadata", async () => {
       mocks.fetchJson.mockResolvedValueOnce({
         ...payload,
