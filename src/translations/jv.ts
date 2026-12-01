@@ -14,6 +14,7 @@ export default {
   queue: "antri",
   askAgent: "Takon {name}",
   askAboutThisArticle: "Takon babagan artikel iki, utawa apa wae sing wis kita bahas",
+  askAboutAnythingWeveCovered: "Takon babagan apa wae sing wis kita bahas",
   timeLeft: "{time} isih",
   advertisement: "Iklan",
   advertisementAbbreviation: "AD",

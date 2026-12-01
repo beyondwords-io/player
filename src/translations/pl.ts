@@ -14,6 +14,7 @@ export default {
   queue: "Kolejka",
   askAgent: "Zapytaj {name}",
   askAboutThisArticle: "Zapytaj o ten artykuł lub cokolwiek, co omówiliśmy",
+  askAboutAnythingWeveCovered: "Zapytaj o cokolwiek, co omówiliśmy",
   timeLeft: "Pozostało {time}",
   advertisement: "Reklama",
   advertisementAbbreviation: "reklama",

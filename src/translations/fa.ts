@@ -14,6 +14,7 @@ export default {
   queue: "صف",
   askAgent: "از {name} بپرسید",
   askAboutThisArticle: "در مورد این مقاله یا هر چیزی که پوشش داده ایم بپرسید",
+  askAboutAnythingWeveCovered: "در مورد هر چیزی که پوشش داده ایم بپرسید",
   timeLeft: "{time} باقی مانده است",
   advertisement: "تبلیغات",
   advertisementAbbreviation: "پس از میلاد",

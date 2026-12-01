@@ -14,6 +14,7 @@ export default {
   queue: "Sıra",
   askAgent: "{name}'e sor",
   askAboutThisArticle: "Bu makale veya ele aldığımız herhangi bir şey hakkında sorun",
+  askAboutAnythingWeveCovered: "Ele aldığımız herhangi bir şey hakkında sorun",
   timeLeft: "{time} kaldı",
   advertisement: "Reklam",
   advertisementAbbreviation: "Reklam",

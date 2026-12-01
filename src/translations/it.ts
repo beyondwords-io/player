@@ -14,6 +14,7 @@ export default {
   queue: "Coda",
   askAgent: "Chiedi a {name}",
   askAboutThisArticle: "Chiedi informazioni su questo articolo o su qualsiasi cosa abbiamo trattato",
+  askAboutAnythingWeveCovered: "Chiedi informazioni su qualsiasi cosa abbiamo trattato",
   timeLeft: "{time} rimasto",
   advertisement: "Pubblicità",
   advertisementAbbreviation: "d.C",

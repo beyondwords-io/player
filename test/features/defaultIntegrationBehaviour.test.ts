@@ -243,6 +243,7 @@ test("default player agent orbs do not derive rings from backgrounds", async ({ 
       playerStyle: "default",
       widgetStyle: "none",
       embedMode: "audio-agent",
+      agentId: "agent_test",
       lightTheme: {
         backgroundColor: "rgb(20, 20, 20)",
         agentColor: "rgb(20, 20, 20)",
@@ -258,6 +259,7 @@ test("default player agent orbs do not derive rings from backgrounds", async ({ 
       playerStyle: "default",
       widgetStyle: "none",
       embedMode: "audio-agent",
+      agentId: "agent_test",
       video: true,
       lightTheme: {
         backgroundColor: "rgb(20, 20, 20)",
@@ -299,6 +301,7 @@ test("default player progress and status icons use the icon palette role", async
       playerStyle: "default",
       widgetStyle: "none",
       embedMode: "audio-agent",
+      agentId: "agent_test",
       playbackState: "playing",
       currentTime: 30,
       duration: 60,
@@ -500,6 +503,7 @@ test("default bar folds Chat using the rendered label width", async ({ page }) =
       target,
       playerStyle: "default",
       embedMode: "audio-agent",
+      agentId: "agent_test",
       playbackState: "stopped",
       content: [{ title: "Article", audio }],
     });

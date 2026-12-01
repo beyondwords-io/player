@@ -14,6 +14,7 @@ export default {
   queue: "लाम",
   askAgent: "सोध्नुहोस् {name}",
   askAboutThisArticle: "यो लेख, वा हामीले कभर गरेका कुनै पनि कुराको बारेमा सोध्नुहोस्",
+  askAboutAnythingWeveCovered: "हामीले कभर गरेका कुनै पनि कुराको बारेमा सोध्नुहोस्",
   timeLeft: "{time} बाँकी",
   advertisement: "विज्ञापन",
   advertisementAbbreviation: "AD",

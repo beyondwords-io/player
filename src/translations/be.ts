@@ -14,6 +14,7 @@ export default {
   queue: "Чарга",
   askAgent: "Спытайце {name}",
   askAboutThisArticle: "Спытайце аб гэтым артыкуле або аб чым-небудзь, што мы разглядалі",
+  askAboutAnythingWeveCovered: "Спытайце аб усім, што мы разглядалі",
   timeLeft: "Засталося {time}",
   advertisement: "Рэклама",
   advertisementAbbreviation: "нашай эры",

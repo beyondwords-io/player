@@ -14,6 +14,7 @@ export default {
   queue: "队列",
   askAgent: "询问 {name}",
   askAboutThisArticle: "询问本文或我们涵盖的任何内容",
+  askAboutAnythingWeveCovered: "询问我们涵盖的任何内容",
   timeLeft: "还剩 {time}",
   advertisement: "广告",
   advertisementAbbreviation: "AD",

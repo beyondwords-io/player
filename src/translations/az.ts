@@ -14,6 +14,7 @@ export default {
   queue: "Növbə",
   askAgent: "{name} soruşun",
   askAboutThisArticle: "Bu məqalə və ya əhatə etdiyimiz hər hansı bir şey haqqında soruşun",
+  askAboutAnythingWeveCovered: "Əhatə etdiyimiz hər hansı bir şey haqqında soruşun",
   timeLeft: "{time} qaldı",
   advertisement: "Reklam",
   advertisementAbbreviation: "AD",

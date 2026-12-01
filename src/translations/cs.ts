@@ -14,6 +14,7 @@ export default {
   queue: "Fronta",
   askAgent: "Zeptejte se {name}",
   askAboutThisArticle: "Zeptejte se na tento článek nebo na cokoli, co jsme probrali",
+  askAboutAnythingWeveCovered: "Zeptejte se na cokoli, co jsme probrali",
   timeLeft: "Zbývá {time}",
   advertisement: "Reklama",
   advertisementAbbreviation: "AD",

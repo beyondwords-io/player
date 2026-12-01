@@ -86,11 +86,21 @@ class PlayerApiClient {
     return this.#fetchJson(`by_identifiers/${encodeURIComponent(JSON.stringify(array))}`, this.#paramsWithSummary());
   }
 
-  #fetchJson(path, params = this.params) {
+  // The project's settings, agent and access tier, with no content. An empty
+  // list of identifiers matches nothing, and the API answers it with a 200
+  // whose content is [], where a single unknown identifier is a 404.
+  //
+  // It carries no import headers: the page has already been offered for
+  // import by the lookup that came back empty.
+  byProject() {
+    return this.#fetchJson(`by_identifiers/${encodeURIComponent("[]")}`, this.params, {});
+  }
+
+  #fetchJson(path, params = this.params, headers = this.headers) {
     // Kept so tooling can show exactly which request produced the response.
     this.lastRequestUrl = `${this.baseUrl}/${path}${this.#queryString(params)}`;
 
-    return fetchJson(this.lastRequestUrl, { headers: this.headers });
+    return fetchJson(this.lastRequestUrl, { headers });
   }
 
   #queryString(params) {

@@ -14,6 +14,7 @@ export default {
   queue: "قائمة الانتظار",
   askAgent: "اسأل {name}",
   askAboutThisArticle: "اسأل عن هذه المقالة، أو أي شيء قمنا بتغطيته",
+  askAboutAnythingWeveCovered: "اسأل عن أي شيء قمنا بتغطيته",
   timeLeft: "{time} متبقي",
   advertisement: "إعلان",
   advertisementAbbreviation: "م",

@@ -14,6 +14,7 @@ export default {
   queue: "File d'attente",
   askAgent: "Demandez à {name}",
   askAboutThisArticle: "Renseignez-vous sur cet article ou sur tout ce que nous avons couvert",
+  askAboutAnythingWeveCovered: "Posez vos questions sur tout ce que nous avons couvert",
   timeLeft: "Il reste {time}",
   advertisement: "Publicité",
   advertisementAbbreviation: "AD",

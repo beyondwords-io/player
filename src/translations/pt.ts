@@ -14,6 +14,7 @@ export default {
   queue: "Fila",
   askAgent: "Pergunte a {name}",
   askAboutThisArticle: "Pergunte sobre este artigo ou qualquer coisa que abordamos",
+  askAboutAnythingWeveCovered: "Pergunte sobre qualquer coisa que abordamos",
   timeLeft: "{time} restante",
   advertisement: "Anúncio",
   advertisementAbbreviation: "ANÚNCIO",

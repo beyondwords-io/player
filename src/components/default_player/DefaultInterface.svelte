@@ -448,12 +448,16 @@
   $: agentTextAvailable = agentQuestionsRemaining === null || agentQuestionsRemaining > 0;
   $: agentVoiceAvailable = agentVoice && (agentVoiceSecondsRemaining === null || agentVoiceSecondsRemaining > 0);
   $: showChat = embedMode !== "audio" && !isAdvert;
-  $: isAdvert && (chatOpen = false);
+  // An advert, or the agent going away (a page whose project has it off), closes
+  // the panel, so it does not spring back open when the chat returns.
+  $: !showChat && (chatOpen = false);
   $: chatDisabled = !agentTextAvailable && !agentVoiceAvailable;
   $: agentOnly = embedMode === "agent";
+  // Without content there is no article to ask about, only the archive.
+  $: hasContent = content.length > 0;
   $: agentPrompt = agentName
     ? translate("askAgent").replace("{name}", agentName)
-    : translate("askAboutThisArticle");
+    : translate(hasContent ? "askAboutThisArticle" : "askAboutAnythingWeveCovered");
 
   $: playPauseLabel = isPlaying ? translate("pauseAudio") : translate("playAudio");
 
@@ -778,6 +782,7 @@
       {shortcuts}
       ctaText={agentCta}
       ctaUrl={agentCtaHref}
+      {hasContent}
       showSlashButton={false} />
   {:else}
   <div class="bar" class:compact={foldSkips} bind:this={barElement} use:observeBarWidth>

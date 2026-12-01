@@ -14,6 +14,7 @@ export default {
   queue: "Jono",
   askAgent: "Kysy {name}",
   askAboutThisArticle: "Kysy tästä artikkelista tai kaikesta, mitä olemme käsitelleet",
+  askAboutAnythingWeveCovered: "Kysy kaikesta, mitä olemme käsitelleet",
   timeLeft: "{time} jäljellä",
   advertisement: "Mainos",
   advertisementAbbreviation: "AD",

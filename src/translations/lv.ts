@@ -14,6 +14,7 @@ export default {
   queue: "Rinda",
   askAgent: "Jautājiet {name}",
   askAboutThisArticle: "Jautājiet par šo rakstu vai jebko, ko esam aplūkojuši",
+  askAboutAnythingWeveCovered: "Jautājiet par jebko, ko esam aplūkojuši",
   timeLeft: "{time} atlicis",
   advertisement: "Reklāma",
   advertisementAbbreviation: "AD",

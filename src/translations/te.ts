@@ -14,6 +14,7 @@ export default {
   queue: "క్యూ",
   askAgent: "{name}ని అడగండి",
   askAboutThisArticle: "ఈ కథనం గురించి లేదా మేము కవర్ చేసిన ఏదైనా గురించి అడగండి",
+  askAboutAnythingWeveCovered: "మేము కవర్ చేసిన ఏదైనా గురించి అడగండి",
   timeLeft: "{time} మిగిలి ఉంది",
   advertisement: "ప్రకటన",
   advertisementAbbreviation: "క్రీ.శ",

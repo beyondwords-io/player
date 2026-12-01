@@ -14,6 +14,7 @@ export default {
   queue: "Mzere",
   askAgent: "Funsani {name}",
   askAboutThisArticle: "Funsani za nkhaniyi, kapena chilichonse chomwe takambirana",
+  askAboutAnythingWeveCovered: "Funsani za chilichonse chomwe takambirana",
   timeLeft: "{time} yatsala",
   advertisement: "Kutsatsa",
   advertisementAbbreviation: "AD",
