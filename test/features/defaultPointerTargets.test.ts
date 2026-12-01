@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import stubAuthService from "../support/stubAuthService";
 
 // A control can be perfectly rendered, perfectly labelled, and still not be
 // clickable, because something invisible is on top of it. Screenshots cannot see
@@ -95,6 +96,161 @@ test("default player pointer target accessibility", async ({ page }) => {
     expect(await page.locator(".default-player .menu").count(), `${name} menu closes from its trigger`).toEqual(0);
     process.stdout.write(".");
   }
+});
+
+// A call replaces the composer with a strip: the agent's orb, what is
+// happening, the time left, the mic toggle and End. The label is the only part
+// allowed to give way, so at the narrowest width every control in the strip
+// still has to be on the player and reachable, whatever the strip is saying.
+test("default player call strip pointer target accessibility", async ({ page }) => {
+  await stubAuthService(page);
+  await page.goto("http://localhost:8000");
+
+  await waitForStylesToLoad(page);
+  await page.evaluate(() => {
+    window.__elevenLabsClientStub = {
+      Conversation: {
+        startSession: async (config) => {
+          window.__callConfig = config;
+          setTimeout(() => config.onStatusChange?.({ status: "connected" }), 20);
+          return { sendUserMessage: () => {}, sendUserActivity: () => {}, setMicMuted: () => {}, endSession: async () => {} };
+        },
+      },
+    };
+  });
+
+  const audio = [{ id: 123, url: "http://example.com/audio.mp3", contentType: "audio/mpeg", duration: 30 }];
+
+  for (const embedMode of ["agent", "audio-agent"]) {
+    for (const width of [512, 360]) {
+      await page.evaluate(async ([embedMode, audio]) => {
+        BeyondWords.Player.destroyAll();
+        const player = new BeyondWords.Player({ target: ".beyondwords-player" });
+
+        // A voice allowance puts the time-left counter in the strip too.
+        Object.assign(player, {
+          playerStyle: "default",
+          widgetStyle: "none",
+          embedMode,
+          agentId: "agent_test",
+          agentQuestionsLimit: null,
+          agentVoiceSecondsLimit: 600,
+          content: [{ title: "A reasonable length podcast title", audio }],
+        });
+
+        await document.fonts.ready;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }, [embedMode, audio]);
+
+      await page.evaluate((width) => {
+        BeyondWords.Player.instances()[0].target.style.maxWidth = `${width}px`;
+      }, width);
+
+      const chat = page.locator(".default-player .chat-button");
+      if (await chat.count()) { await chat.click(); }
+
+      await page.locator(".default-player .composer .voice").click();
+      await page.waitForFunction(() => document.querySelector(".default-player .strip .mic"), null, { timeout: 3000 });
+
+      for (const [state, act] of [
+        ["listening", async () => {}],
+        ["talking", async () => page.evaluate(() => window.__callConfig.onModeChange({ mode: "speaking" }))],
+        ["talking, muted", async () => page.locator(".default-player .strip .mic").click()],
+        ["listening, muted", async () => page.evaluate(() => window.__callConfig.onModeChange({ mode: "listening" }))],
+      ]) {
+        await act();
+        await page.waitForTimeout(100);
+
+        expect(await stripProblems(page), `${embedMode}, ${state} at ${width}px`).toEqual([]);
+        process.stdout.write(".");
+      }
+
+      await page.locator(".default-player .strip .pill:not(.mic)").click();
+    }
+  }
+
+  // German's Mute and Unmute are long. On a phone the pill keeps only its icon
+  // and its words become its label, and the strip still fits.
+  await page.evaluate(async (audio) => {
+    BeyondWords.Player.destroyAll();
+    const player = new BeyondWords.Player({ target: ".beyondwords-player" });
+    Object.assign(player, {
+      playerStyle: "default", widgetStyle: "none", embedMode: "agent", agentId: "agent_test", playerLanguage: "de",
+      agentQuestionsLimit: null, agentVoiceSecondsLimit: 600, content: [{ title: "A title", audio }],
+    });
+    player.target.style.maxWidth = "320px";
+    await document.fonts.ready;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }, audio);
+
+  await page.locator(".default-player .composer .voice").click();
+  await page.waitForFunction(() => document.querySelector(".default-player .strip .mic"), null, { timeout: 3000 });
+
+  const mic = page.locator(".default-player .strip .mic");
+  for (const label of ["Stummschalten", "Ton einschalten"]) {
+    if (label === "Ton einschalten") { await mic.click(); }
+    await page.waitForTimeout(150);
+
+    expect(await mic.getAttribute("aria-label"), "its words become its label").toEqual(label);
+    expect((await mic.textContent()).trim(), "and leave the pill").toEqual("");
+    expect(await stripProblems(page), `German at 320px: ${label}`).toEqual([]);
+  }
+});
+
+// The strip's controls are pills and discs, so their corners are not theirs:
+// sample the centre and the middle of each edge, which are inside any of them.
+// The Mute pill is shorter than a fingertip, so its 44px floor is sampled too,
+// just above and below it, and on every side once it is down to its icon:
+// nothing else may take those presses.
+const stripProblems = async (page) => await page.evaluate(() => {
+  const strip = document.querySelector(".default-player .strip");
+  const style = getComputedStyle(strip);
+  const bounds = strip.getBoundingClientRect();
+  const left = bounds.left + parseFloat(style.paddingLeft);
+  const right = bounds.right - parseFloat(style.paddingRight);
+  const problems = [];
+
+  const hits = (control, x, y) => {
+    const hit = document.elementFromPoint(Math.round(x), Math.round(y));
+    return hit === control || control.contains(hit);
+  };
+
+  strip.querySelectorAll("button, .counter").forEach((control) => {
+    const box = control.getBoundingClientRect();
+    const name = control.getAttribute("aria-label") || control.textContent.trim();
+    if (box.left < left - 0.5 || box.right > right + 0.5) { problems.push(`${name} runs into the strip's padding`); }
+    if (box.width < 1) { problems.push(`${name} was squeezed out`); }
+    if (control.tagName !== "BUTTON") { return; }
+
+    const { x, y, width, height } = box;
+    [
+      ["centre", x + width / 2, y + height / 2],
+      ["left edge", x + 3, y + height / 2],
+      ["right edge", x + width - 3, y + height / 2],
+      ["top edge", x + width / 2, y + 3],
+      ["bottom edge", x + width / 2, y + height - 3],
+    ].forEach(([at, px, py]) => {
+      if (!hits(control, px, py)) { problems.push(`${name}: its ${at} is covered`); }
+    });
+  });
+
+  const mic = strip.querySelector(".mic");
+  const box = mic.getBoundingClientRect();
+  const iconOnly = mic.classList.contains("compact");
+  if ((iconOnly ? box.width + 16 : box.width) < 44 || box.height + 16 < 44) { problems.push(`the mic's floor is under 44px`); }
+
+  [
+    ["above", box.x + box.width / 2, box.y - 6],
+    ["below", box.x + box.width / 2, box.bottom + 6],
+    ...(iconOnly ? [
+      ["left", box.x - 6, box.y + box.height / 2],
+      ["right", box.right + 6, box.y + box.height / 2],
+    ] : []),
+  ].forEach(([at, px, py]) => {
+    if (!hits(mic, px, py)) { problems.push(`the mic's floor ${at} it is taken by something else`); }
+  });
+
+  return problems;
 });
 
 // The video treatment has no bar: the same controls sit over the picture and
