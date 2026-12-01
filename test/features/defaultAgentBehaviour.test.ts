@@ -288,6 +288,20 @@ test("default player agent behaviour", async ({ page }) => {
 
   expect((await panelState(page)).thread.at(-1), "silence ended the call").toEqual("Chat ended");
   expect(await playback(page), "and the article resumes at call end").toEqual("playing");
+
+  // A muted reader is still there, just not talking: the call waits twice as
+  // long before it counts as abandoned, then hangs up all the same.
+  await openPanel(page, { embedMode: "audio-agent", agentQuestionsLimit: null, agentVoiceSecondsLimit: null, shortcuts });
+  await page.locator(".default-player .voice").click();
+  await page.waitForFunction(() => document.querySelector(".default-player .strip")?.textContent?.includes("Listening"), null, { timeout: 3000 });
+  await page.locator(".default-player .strip .mic").click();
+  expect(await stripText(page)).toContain("Muted");
+
+  await page.waitForTimeout(1_200);
+  expect(await page.locator(".default-player .strip").count(), "muted, the call outlasts the usual silence").toEqual(1);
+
+  await page.waitForFunction(() => !document.querySelector(".default-player .strip"), null, { timeout: 3000 });
+  expect((await panelState(page)).thread.at(-1), "but not forever").toEqual("Chat ended");
   await page.evaluate(() => {
     window.__agentSilenceTimeoutMs = undefined;
     window.__agentAutoUtterance = true;
@@ -416,7 +430,7 @@ test("default player live agent behaviour", async ({ page }) => {
               }, 50);
             },
             sendUserActivity: () => {},
-            setMicMuted: () => {},
+            setMicMuted: (muted) => { window.__sdkLog.push({ event: "mute", muted }); },
             endSession: async () => { window.__sdkLog.push({ event: "end" }); },
           };
         },
@@ -500,11 +514,37 @@ test("default player live agent behaviour", async ({ page }) => {
   expect(call.thread).toEqual(["What changed this week?", "Quite a lot."]);
   expect(await stripText(page)).toContain("Listening");
 
+  // The mic toggle mutes the reader through the SDK and keeps the call live.
+  // Speaking over the agent can't work muted, so the strip says Muted even
+  // while the agent talks.
+  const mic = page.locator(".default-player .strip .mic");
+  const mutes = async () => await page.evaluate(() => window.__sdkLog.filter((entry) => entry.event === "mute").map((entry) => entry.muted));
+  expect((await mic.textContent()).trim()).toEqual("Mute");
+
+  await mic.click();
+  await page.waitForTimeout(100);
+
+  expect(await mutes(), "the mic went off through the SDK").toEqual([true]);
+  expect((await mic.textContent()).trim(), "and says how to undo it").toEqual("Unmute");
+  expect(await stripText(page)).toContain("Muted");
+
+  await page.evaluate(() => window.__conversationConfig.onModeChange({ mode: "speaking" }));
+  await page.waitForTimeout(100);
+  expect(await stripText(page), "muted outranks the talking hint").toContain("Muted");
+  await page.evaluate(() => window.__conversationConfig.onModeChange({ mode: "listening" }));
+
+  await mic.click();
+  await page.waitForTimeout(100);
+
+  expect(await mutes(), "and back on").toEqual([true, false]);
+  expect((await mic.textContent()).trim()).toEqual("Mute");
+  expect(await stripText(page)).toContain("Listening");
+
   // End hangs up through the SDK and marks the thread.
   await page.locator(".default-player .strip .pill", { hasText: "End" }).click();
   await page.waitForTimeout(200);
 
-  expect(await page.evaluate(() => window.__sdkLog.map((entry) => entry.event))).toEqual(["start", "end"]);
+  expect(await page.evaluate(() => window.__sdkLog.map((entry) => entry.event))).toEqual(["start", "mute", "mute", "end"]);
   expect((await panelState(page)).thread.at(-1)).toEqual("Chat ended");
   expect(await page.locator(".default-player .composer input").count(), "the composer came back").toBeGreaterThan(0);
 });
