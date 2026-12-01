@@ -27,6 +27,7 @@ test("default player pointer target accessibility", async ({ page }) => {
     widgetStyle: "none",
     widgetPosition: null,
     embedMode: "audio-agent",
+    agentId: "agent_test",
     theme: "light",
     radius: 8,
     agentQuestionsLimit: null,
@@ -253,7 +254,7 @@ const showVideo = async (page) => await page.evaluate(async () => {
   player.addEventListener("<any>", (event) => window.__pressed.push(event.type));
 
   Object.assign(player, {
-    playerStyle: "default", video: true, widgetStyle: "none", widgetPosition: null, embedMode: "audio-agent",
+    playerStyle: "default", video: true, widgetStyle: "none", widgetPosition: null, embedMode: "audio-agent", agentId: "agent_test",
     content: [{ title: "A video article", audio, video }],
     playbackState: "playing", duration: 30, currentTime: 10,
     // What the media element would report once a video source had loaded.
