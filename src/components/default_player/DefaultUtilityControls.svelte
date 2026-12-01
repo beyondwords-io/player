@@ -29,7 +29,7 @@
 {#if showOverflow}
   <button
     type="button"
-    class="icon-button"
+    class="icon-button options"
     style="--bg: {overflowOpen ? tokens.pressed : "transparent"}; --hover-bg: {overflowOpen ? tokens.pressed : tokens.hover}; --pressed-bg: {tokens.pressed}; border-radius: {tokens.radius.control}; outline-color: {tokens.text}"
     aria-label={translate("options")}
     aria-expanded={overflowOpen}

@@ -4,7 +4,7 @@
   // The build replaces this external marker with the generated style bundle.
   // @ts-expect-error TypeScript disallows explicit .ts imports without a project config.
   import("../../helpers/loadTheStyles.ts");
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import ResizeObserver from "resize-observer-polyfill";
   import { slide, fly, fade } from "svelte/transition";
   import { cubicOut } from "svelte/easing";
@@ -18,7 +18,7 @@
   import ensureProtocol from "../../helpers/ensureProtocol";
   import formatTime from "../../helpers/formatTime";
   import mediaDuration from "../../helpers/mediaDuration";
-  import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS } from "../../helpers/defaultPlayerLayout";
+  import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, DEFAULT_PLAYER_LAYOUT_STEP_COUNT, scaleTextMeasurements } from "../../helpers/defaultPlayerLayout";
   import { resolveFixedWidgetGeometry } from "../../helpers/defaultWidgetGeometry";
   import { mediaQueryMatches, subscribeMediaQuery } from "../../helpers/mediaQuery";
   import { contentVariantHasSection } from "../../helpers/contentVariants";
@@ -108,9 +108,18 @@
   export let aspectRatio = 16 / 9;
 
   let element;
+  let barElement;
   let chatWidthSizer;
   let width = 600;
   let fullChatWidth = 102;
+  // The reader's default font size over the 16px the layout was drawn at. Text
+  // is sized in em against it (the player resets every element to "medium",
+  // the reader's own default), so the bar's text widths grow by this much.
+  let fontScale = 1;
+  // 0: the bar fits; 1: the column has given up its floor; 2: the time has
+  // folded away too. See fitBar.
+  let squeeze = 0;
+  let barWidth = 0;
   let queueOpen = false;
   let appliedPlaylistStyle;
   let chatOpen = false;
@@ -227,7 +236,7 @@
   // the finished ad's link. Play, the title/progress column and Chat never
   // fold, though Chat drops to its orb last of all.
   $: centredTrack = !isStopped && !isAdvert && !offline && !playingTitle;
-  $: layout = planDefaultPlayerLayout({
+  $: planInput = {
     availableWidth: width,
     availability: {
       chat: showChat,
@@ -243,8 +252,121 @@
       transport: !isStopped,
     },
     centredTrack,
-    measurements: { ...DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, chatLabel: fullChatWidth },
+    measurements: scaleTextMeasurements({ ...DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, chatLabel: fullChatWidth }, fontScale),
+  };
+
+  // Steps the planner gives away on top of what its estimates call for, when
+  // the rendered bar turns out not to fit (see fitBar). They are owed to this
+  // width and these controls, so a change to those starts again from the
+  // estimates. The time and the speed change as audio plays, and they only
+  // ever add steps: starting again on those would unfold the bar and fold it
+  // straight back, rebuilding the controls under the reader's focus.
+  let extraSteps = 0;
+  $: planInput, (extraSteps = 0);
+  $: layout = planDefaultPlayerLayout({ ...planInput, extraSteps });
+
+  // The planner's widths are estimates, generous on purpose, so the rendered
+  // bar is measured too. While it does not fit, the bar gives way in this
+  // order, and only as far as it has to:
+  //   1. the planner gives away its next control (speed, then skips, and so
+  //      on), as it would have if its estimates had been short;
+  //   2. once there is nothing left to give, the title column drops its floor;
+  //   3. only then does the time fold into the progress slider, which still
+  //      announces it.
+  // A long time such as "1:05:00 / 2:00:00" can need more than the column's
+  // estimate, so this is what folds speed for it, and the short "-55:00" fits.
+  //
+  // Only the latest check counts: an earlier one resuming after it would
+  // measure the folded bar, find that it fits, and unfold it again. A step
+  // given away changes the layout, which starts the next check.
+  //
+  // A step given away can take the focused control with it, such as speed
+  // folding into Options at 1:00:00. Focus then moves to Options, where that
+  // control now is, rather than falling to the page.
+  let fitRun = 0;
+  let refocusOptions = false;
+  const fitBar = async () => {
+    const run = ++fitRun;
+
+    squeeze = 0;
+    await tick();
+
+    if (refocusOptions) {
+      refocusOptions = false;
+      if (document.activeElement === document.body) { barElement?.querySelector(".options")?.focus({ preventScroll: true }); }
+    }
+
+    if (run !== fitRun || !barCrowded(barElement)) { return; }
+
+    const step = nextLayoutStep();
+    if (step) {
+      refocusOptions = !!barElement?.contains(document.activeElement);
+      extraSteps = step;
+      return;
+    }
+
+    squeeze = 1;
+    await tick();
+    if (run !== fitRun || !barCrowded(barElement)) { return; }
+
+    squeeze = 2;
+  };
+
+  // The fewest extra steps that change the bar: some steps give away controls
+  // this bar does not have.
+  const nextLayoutStep = () => {
+    const current = JSON.stringify(layout);
+
+    for (let steps = extraSteps + 1; steps <= DEFAULT_PLAYER_LAYOUT_STEP_COUNT; steps += 1) {
+      if (JSON.stringify(planDefaultPlayerLayout({ ...planInput, extraSteps: steps })) !== current) { return steps; }
+    }
+
+    return 0;
+  };
+
+  // Whether any of these boxes reaches past the start or end edge given. A box
+  // with no size, such as one that is not displayed, reaches nowhere.
+  const reachesPast = (elements, start, end, slack) => [...elements].some((element) => {
+    const rect = element.getBoundingClientRect();
+    return (rect.width || rect.height) && (rect.left < start - slack || rect.right > end + slack);
   });
+
+  // Content running into the bar's own padding counts: scrollWidth only
+  // notices once it passes the edge. Both edges are checked, because the bar
+  // overflows at its left in a right-to-left page. Rects are scaled by any
+  // transform or zoom on the page and computed padding is not, so the padding
+  // and the half-pixel slack are scaled to match. A hidden bar has no box to
+  // measure, so it is never crowded.
+  const barCrowded = (bar) => {
+    const box = bar?.getBoundingClientRect();
+    if (!box?.width || !bar.offsetWidth || !bar.lastElementChild) { return false; }
+
+    const scale = box.width / bar.offsetWidth;
+    const style = getComputedStyle(bar);
+    const slack = 0.5 * scale;
+    const start = box.left + (parseFloat(style.paddingLeft) || 0) * scale;
+    const end = box.right - (parseFloat(style.paddingRight) || 0) * scale;
+    if (reachesPast(bar.children, start, end, slack)) { return true; }
+
+    // The column can get narrower than the time beside the title or track,
+    // which then runs out of the column into the controls.
+    const column = bar.querySelector(".title-col");
+    if (!column) { return false; }
+
+    const { left, right } = column.getBoundingClientRect();
+    return [...column.querySelectorAll(".title-row, .progress-row")].some((row) => reachesPast(row.children, left, right, slack));
+  };
+
+  // The bar's own width, so a bar that was hidden, or that has only just been
+  // created, is checked again once it has a size.
+  const observeBarWidth = (node) => {
+    const observer = new ResizeObserver(() => { barWidth = node.clientWidth; });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  };
+
+  $: timeChars = timeLabel.length;
+  $: width, barWidth, barElement, fontScale, layout, isStopped, isAdvert, offline, playingTitle, timeChars, showTierCta, fitBar();
 
   $: showPersistentChipInRow = layout.chip;
   $: foldSkips = !layout.skips;
@@ -531,6 +653,7 @@
   onMount(() => {
     const updateWidths = () => {
       width = element?.clientWidth || width;
+      fontScale = (parseFloat(element ? getComputedStyle(element).fontSize : "") || 16) / 16;
 
       // Unlike the icon controls, the full Chat control contains translated
       // copy. Measure the rendered font instead of budgeting for the English
@@ -662,7 +785,7 @@
       {hasContent}
       showSlashButton={false} />
   {:else}
-  <div class="bar" class:compact={foldSkips}>
+  <div class="bar" class:compact={foldSkips} bind:this={barElement} use:observeBarWidth>
     <Visibility {onEvent} enabled={!isWidget} bind:isVisible bind:relativeY bind:absoluteY>
       <DefaultPlayPauseButton label={isTitleOnly ? tierCtaText : playPauseLabel} onToggle={handlePlayPause} playing={isPlaying} {tokens} />
     </Visibility>
@@ -687,6 +810,8 @@
       {stoppedTitle}
       {tierCtaText}
       {timeLabel}
+      tight={squeeze > 0}
+      foldTime={squeeze > 1}
       {tokens}
       {versionLabel} />
 
@@ -830,8 +955,15 @@
     margin: 0;
     padding: 0;
     border: none;
+    /* The style reset skips .animating elements, and the player is one while
+       it flies in or a panel unfolds. Its text size, which the fold plan
+       scales by, must still be the reader's rather than the host page's. */
+    font-size: medium;
   }
 
+  /* The root too: it skips the style reset while it animates, and a host's
+     bare monospace would make its medium the browser's fixed-width size. */
+  .default-player,
   .default-player :global(*) {
     font-family: "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -936,7 +1068,7 @@
   }
 
   .info-copy {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     line-height: 1.5;
   }
 
@@ -944,7 +1076,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 56px;
+    min-height: 56px;
     flex-shrink: 0;
     padding: 0 8px;
     box-sizing: border-box;
@@ -1006,7 +1138,7 @@
   }
 
   .chat-label {
-    font-size: 13px;
+    font-size: calc(13em / 16);
     font-weight: 500;
     white-space: nowrap;
   }
@@ -1035,14 +1167,14 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 56px;
+    min-height: 56px;
     flex-shrink: 0;
     padding: 0 16px;
     box-sizing: border-box;
   }
 
   .agent-prompt {
-    font-size: 14px;
+    font-size: calc(14em / 16);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -1066,19 +1198,20 @@
     white-space: nowrap;
     overflow: hidden;
     padding: 4px 6px;
-    font-size: 10px;
+    font-size: calc(10em / 16);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
   }
 
+  /* Inside the chip, whose text is already scaled: 9px against its 10px. */
   .ad-badge {
     flex-shrink: 0;
     padding: 2px 5px;
     border-width: 1px;
     border-style: solid;
     border-radius: 4px;
-    font-size: 9px;
+    font-size: calc(9em / 10);
     font-weight: 600;
     letter-spacing: 0.08em;
   }
