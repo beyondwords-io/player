@@ -14,6 +14,7 @@ export default {
   queue: "Հերթ",
   askAgent: "Հարցրեք {name}-ին",
   askAboutThisArticle: "Հարցրեք այս հոդվածի կամ որևէ բանի մասին, որը մենք անդրադարձել ենք",
+  askAboutAnythingWeveCovered: "Հարցրեք ցանկացած բանի մասին, որին մենք անդրադարձել ենք",
   timeLeft: "Մնաց {time}",
   advertisement: "Գովազդ",
   advertisementAbbreviation: "մ.թ",

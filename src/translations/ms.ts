@@ -14,6 +14,7 @@ export default {
   queue: "Beratur",
   askAgent: "Tanya {name}",
   askAboutThisArticle: "Tanya tentang artikel ini, atau apa sahaja yang telah kami bincangkan",
+  askAboutAnythingWeveCovered: "Tanya tentang apa sahaja yang telah kami bincangkan",
   timeLeft: "{time} lagi",
   advertisement: "Iklan",
   advertisementAbbreviation: "AD",

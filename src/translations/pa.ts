@@ -14,6 +14,7 @@ export default {
   queue: "ਕਤਾਰ",
   askAgent: "{name} ਨੂੰ ਪੁੱਛੋ",
   askAboutThisArticle: "ਇਸ ਲੇਖ, ਜਾਂ ਕਿਸੇ ਵੀ ਚੀਜ਼ ਬਾਰੇ ਪੁੱਛੋ ਜਿਸ ਨੂੰ ਅਸੀਂ ਕਵਰ ਕੀਤਾ ਹੈ",
+  askAboutAnythingWeveCovered: "ਕਿਸੇ ਵੀ ਚੀਜ਼ ਬਾਰੇ ਪੁੱਛੋ ਜਿਸ ਨੂੰ ਅਸੀਂ ਕਵਰ ਕੀਤਾ ਹੈ",
   timeLeft: "{time} ਬਾਕੀ",
   advertisement: "ਇਸ਼ਤਿਹਾਰ",
   advertisementAbbreviation: "ਏ.ਡੀ",

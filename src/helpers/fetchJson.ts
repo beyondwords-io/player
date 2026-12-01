@@ -5,11 +5,18 @@ const fetchJson = async (url, fetchOptions = {}) => {
   const json = await response?.json().catch(() => {});
 
   if (response?.status !== 200) {
-    throwError(`Failed to fetch ${url}`, {
-      ...fetchOptions,
-      responseStatus: response?.status,
-      responseJson: json,
-    });
+    try {
+      throwError(`Failed to fetch ${url}`, {
+        ...fetchOptions,
+        responseStatus: response?.status,
+        responseJson: json,
+      });
+    } catch (error) {
+      // Callers that treat "not found" differently from "unreachable" need
+      // the status without parsing the message.
+      error.status = response?.status;
+      throw error;
+    }
   }
 
   return json;

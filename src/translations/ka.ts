@@ -14,6 +14,7 @@ export default {
   queue: "რიგი",
   askAgent: "ჰკითხეთ {name}",
   askAboutThisArticle: "ჰკითხეთ ამ სტატიის ან რაიმეს შესახებ, რაც ჩვენ განვიხილეთ",
+  askAboutAnythingWeveCovered: "ჰკითხეთ ნებისმიერი რამის შესახებ, რაც ჩვენ განვიხილეთ",
   timeLeft: "{time} დარჩა",
   advertisement: "რეკლამა",
   advertisementAbbreviation: "ახ.წ",

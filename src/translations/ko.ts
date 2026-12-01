@@ -14,6 +14,7 @@ export default {
   queue: "대기열",
   askAgent: "{name}에게 물어보세요",
   askAboutThisArticle: "이 기사 또는 우리가 다룬 모든 것에 대해 물어보십시오.",
+  askAboutAnythingWeveCovered: "우리가 다룬 모든 것에 대해 물어보십시오",
   timeLeft: "{time} 남음",
   advertisement: "광고",
   advertisementAbbreviation: "광고",

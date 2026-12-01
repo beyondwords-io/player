@@ -14,6 +14,7 @@ export default {
   queue: "ಸರತಿ",
   askAgent: "{name} ಕೇಳಿ",
   askAboutThisArticle: "ಈ ಲೇಖನದ ಬಗ್ಗೆ ಅಥವಾ ನಾವು ಒಳಗೊಂಡಿರುವ ಯಾವುದನ್ನಾದರೂ ಕೇಳಿ",
+  askAboutAnythingWeveCovered: "ನಾವು ಒಳಗೊಂಡಿರುವ ಯಾವುದರ ಬಗ್ಗೆಯಾದರೂ ಕೇಳಿ",
   timeLeft: "{time} ಉಳಿದಿದೆ",
   advertisement: "ಜಾಹೀರಾತು",
   advertisementAbbreviation: "ಕ್ರಿ.ಶ",

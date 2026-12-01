@@ -14,6 +14,7 @@ export default {
   queue: "cola",
   askAgent: "Preguntar a {name}",
   askAboutThisArticle: "Pregunte sobre este artículo o cualquier cosa que hayamos cubierto.",
+  askAboutAnythingWeveCovered: "Pregunte sobre cualquier cosa que hayamos cubierto",
   timeLeft: "{time} queda",
   advertisement: "anuncio",
   advertisementAbbreviation: "ANUNCIO",

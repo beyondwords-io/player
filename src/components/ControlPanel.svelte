@@ -67,7 +67,7 @@
 
     // A response applies the API's values around set() in a couple of places,
     // so put the overrides back afterwards.
-    if (event.type === "ContentAvailable" || event.type === "NoContentAvailable") {
+    if (["ContentAvailable", "NoContentAvailable", "AgentAvailableWithoutContent"].includes(event.type)) {
       reapplySettings(player);
       syncLoader();
     }

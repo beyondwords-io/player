@@ -14,6 +14,7 @@ export default {
   queue: "সারি",
   askAgent: "{name} কে জিজ্ঞাসা করুন",
   askAboutThisArticle: "এই নিবন্ধটি বা আমরা কভার করেছি এমন কিছু সম্পর্কে জিজ্ঞাসা করুন",
+  askAboutAnythingWeveCovered: "আমরা কভার করেছি এমন যেকোনো কিছু সম্পর্কে জিজ্ঞাসা করুন",
   timeLeft: "{time} বাকি",
   advertisement: "বিজ্ঞাপন",
   advertisementAbbreviation: "খ্রি",

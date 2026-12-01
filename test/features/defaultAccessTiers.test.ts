@@ -170,6 +170,7 @@ const finishAdvert = async (page, segmentLimit) => await page.evaluate(async (se
     playerStyle: "default",
     widgetStyle: "none",
     embedMode: "audio-agent",
+    agentId: "agent_test",
     content: [{ title: "An article", audio, adsEnabled: true, segments: [
       { section: "title", marker: "t", startTime: 0, duration: 5 },
       { section: "body", marker: "b1", startTime: 5, duration: 20 },

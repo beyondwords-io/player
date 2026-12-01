@@ -133,6 +133,12 @@
   // project has an agent; sessions themselves are opened with a credential
   // from the auth service (authApiUrl), never with this id.
   export let agentId = undefined;
+
+  // On a page BeyondWords has no content for (a homepage, a section front),
+  // show the project's agent on its own instead of nothing. The project still
+  // has to serve the agent and offer it in the widget. embedMode "agent" in
+  // the embed asks for the same, since it has nothing to play anyway.
+  export let showAgentWithoutContent = false;
   // Undefined means "follow the project". Assign light/dark/auto to override
   // it at runtime; assign null/undefined to restore the project preference.
   export let theme = undefined;
@@ -182,6 +188,12 @@
   export let resolvedThemePreference = "light";
 
   export let showMediaSession = false;
+  // Set by setPropsFromApi when nothing matched but the project's agent is
+  // shown on its own (see showAgentWithoutContent).
+  export let showingAgentWithoutContent = false;
+  // Set by setPropsFromApi when the project's /player response says its agent
+  // is switched off (see hasAgent).
+  export let agentSwitchedOff = false;
   export let segmentLimitReached = false;
   export let metadataLoaded = false;
   export let isFullScreen = false;
@@ -251,7 +263,9 @@
     bw_channel: "player",
     bw_access_tier: apiPayload?.access_tier?.slug,
     project_id: projectId,
-    content_id: contentItem?.id,
+    // The agent's instructions read "none" as "you cannot see the reader's
+    // page"; leaving it out could stop a session starting at all.
+    content_id: contentItem?.id ?? "none",
     source_id: contentItem?.sourceId,
     title: contentItem?.title,
   });
@@ -417,7 +431,11 @@
 
   $: maxImageSize = isScreen ? 120 : isLarge ? 80 : 0;
 
-  $: showStaticInterface = showUserInterface && knownPlayerStyle(interfaceStyle) && content.length > 0;
+  // With no content the only thing worth showing is the agent, and only when
+  // the API said so (see showAgentWithoutContent).
+  $: agentOnlyWithoutContent = showingAgentWithoutContent && content.length === 0 && interfaceStyle === "default";
+  $: showStaticInterface = showUserInterface && knownPlayerStyle(interfaceStyle) && (content.length > 0 || agentOnlyWithoutContent)
+    && !(interfaceStyle === "default" && embedMode === "agent" && agentOnlyWithNothingToPlay);
 
   // Svelte sets bind:this to null when a component is destroyed. A swapped
   // interface is destroyed after its outro, so that null arrives after the new
@@ -436,10 +454,28 @@
     : playerStyle === "default" ? "default"
     : inheritedWidgetStyle;
 
-  // The widget's agent surfaces can be configured separately; auto inherits.
-  $: effectiveWidgetEmbedMode = !widgetEmbedMode || widgetEmbedMode === "auto" ? embedMode : widgetEmbedMode;
+  // The agent surfaces need an agent. The API sends no agent id when the
+  // project's agent is off, and an agentId in the embed cannot switch on one
+  // the dashboard has switched off. Without one, the agent embed modes fall
+  // back to the audio bar; with nothing to play either, there is nothing to
+  // show (see showStaticInterface).
+  $: hasAgent = !agentSwitchedOff && typeof agentId === "string" && agentId.trim().length > 0;
+  $: activeEmbedMode = hasAgent ? embedMode : "audio";
 
-  $: showWidgetInterface = showUserInterface && showWidget && knownPlayerStyle(effectiveWidgetStyle) && content.length > 0;
+  // The widget's agent surfaces can be configured separately; auto inherits.
+  $: requestedWidgetEmbedMode = !widgetEmbedMode || widgetEmbedMode === "auto" ? embedMode : widgetEmbedMode;
+  $: effectiveWidgetEmbedMode = hasAgent ? requestedWidgetEmbedMode : "audio";
+
+  // The agent-only embed falls back to audio only where there is audio: media
+  // to play, or the publisher's offer to a reader who may not play it yet
+  // (title-only access arrives with no media). Otherwise it shows nothing, as
+  // on a page with no content. The other modes always showed the bar.
+  $: hasSomethingToPlay = segmentLimit === 0 || introsOutros?.length > 0
+    || content.some((item) => [item, item?.summarization].some((variant) => variant?.audio?.length || variant?.video?.length));
+  $: agentOnlyWithNothingToPlay = !hasAgent && !hasSomethingToPlay;
+
+  $: showWidgetInterface = showUserInterface && showWidget && knownPlayerStyle(effectiveWidgetStyle) && content.length > 0
+    && !(effectiveWidgetStyle === "default" && requestedWidgetEmbedMode === "agent" && agentOnlyWithNothingToPlay);
 
   $: widgetTarget = findByQuery(widgetTarget, "widget");
   $: controlPanel = findByQuery(controlPanel, "control panel");
@@ -447,7 +483,9 @@
   $: widgetShowsVideo = effectiveWidgetStyle === "video"
     || (effectiveWidgetStyle === "default" && video === true && hasVideoContent);
   $: videoBehindWidget = showWidget && widgetShowsVideo && !isFullScreen;
-  $: videoBehindStatic = (interfaceStyle === "video" || (interfaceStyle === "default" && isVideo)) && !videoBehindWidget;
+  // loadedMedia outlives the content it came from, so after a video article
+  // the agent shown on its own would otherwise sit on a transparent surface.
+  $: videoBehindStatic = !agentOnlyWithoutContent && (interfaceStyle === "video" || (interfaceStyle === "default" && isVideo)) && !videoBehindWidget;
 
   // The sliding video and the default widget bar must land on the same rect,
   // so the geometry the default style implies is resolved once, here, and both
@@ -470,7 +508,7 @@
 
   // Must stay below emittedFrom: the swap during initialisation emits
   // AgentClientChanged, and the event is invalid until emittedFrom is set.
-  $: syncAgentClient(agentId, agentSessionConfig, authApiUrl, authProvider, projectId);
+  $: syncAgentClient(hasAgent ? agentId : undefined, agentSessionConfig, authApiUrl, authProvider, projectId);
 
   $: currentVideoContent = summary ? contentItem?.summarization?.video : contentItem?.video;
   $: hasVideoContent = (currentVideoContent || []).length > 0;
@@ -571,7 +609,7 @@
       bind:this={boundInterface}
       {onEvent}
       {agentClient}
-      {embedMode}
+      embedMode={agentOnlyWithoutContent ? "agent" : activeEmbedMode}
       {analyticsId}
       theme={resolvedTheme}
       {systemDark}
@@ -662,7 +700,11 @@
       videoIsBehind={videoBehindStatic} />
   {/key}
 {:else if showUserInterface && interfaceStyle === "default" && content.length === 0 && projectId !== undefined && !noContentAvailable}
-  <DefaultSkeleton showChatBlock={embedMode !== "audio"} theme={resolvedTheme} {radius} palette={activePlayerTheme} />
+  <!-- Until the API answers the agent may not be known yet, so the chat block
+       is held for an agent embed mode unless there is known to be no agent:
+       the embed switched it off (agentId null or blank), or the project's
+       agent was last known to be off. -->
+  <DefaultSkeleton showChatBlock={embedMode !== "audio" && (hasAgent || (agentId === undefined && !agentSwitchedOff))} theme={resolvedTheme} {radius} palette={activePlayerTheme} />
 {/if}
 
 {#if showWidgetInterface && effectiveWidgetStyle === "default"}

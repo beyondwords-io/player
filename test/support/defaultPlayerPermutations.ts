@@ -20,6 +20,7 @@ const base = {
   widgetPosition: null,
   playbackState: "stopped",
   embedMode: "audio-agent",
+  agentId: "agent_test",
   theme: "light",
   radius: 8,
   agentQuestionsLimit: null,
