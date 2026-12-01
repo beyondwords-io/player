@@ -723,6 +723,143 @@ describe("realAgentClient", () => {
     expect(client.state.thread.at(-1)).toMatchObject({ role: "divider", text: "Chat ended" });
   });
 
+  describe("muting the mic", () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const liveCall = async (overrides = {}) => {
+      const { client, calls } = newClient(overrides);
+
+      client.startSession();
+      await settle();
+      const conversation = calls.conversations[0];
+      conversation.emitStatus("connected");
+
+      return { client, calls, conversation };
+    };
+
+    it("turns the SDK's mic off and on without leaving the call", async () => {
+      const { client, conversation } = await liveCall();
+
+      client.setMicMuted(true);
+      expect(conversation.micMuted).toEqual(true);
+      expect(client.state).toMatchObject({ kind: "voice", status: "listening", muted: true });
+
+      client.setMicMuted(false);
+      expect(conversation.micMuted).toEqual(false);
+      expect(client.state.muted).toEqual(false);
+    });
+
+    it("never touches the mic in a text conversation, whose SDK throws on it", async () => {
+      const { client, calls } = newClient();
+
+      client.sendUserMessage("Hello");
+      await settle();
+
+      client.setMicMuted(true);
+
+      expect(calls.conversations[0].micMuted).toEqual(null);
+      expect(client.state.muted).toEqual(false);
+    });
+
+    it("forgets the mute when the call ends, drops or is cancelled", async () => {
+      const ended = await liveCall();
+      ended.client.setMicMuted(true);
+      ended.client.endSession();
+      expect(ended.client.state.muted).toEqual(false);
+
+      const dropped = await liveCall();
+      dropped.client.setMicMuted(true);
+      dropped.conversation.emitDisconnect();
+      expect(dropped.client.state.muted).toEqual(false);
+
+      const { client } = newClient();
+      client.startSession();
+      client.setMicMuted(true);
+      client.cancelConnect();
+      expect(client.state.muted).toEqual(false);
+    });
+
+    it("starts the next call unmuted", async () => {
+      const { client, calls } = await liveCall();
+
+      client.setMicMuted(true);
+      client.endSession();
+      client.startSession();
+      await settle();
+      calls.conversations[1].emitStatus("connected");
+
+      expect(client.state.muted).toEqual(false);
+      expect(calls.conversations[1].micMuted).toEqual(null);
+    });
+
+    it("applies a mute made before the SDK handed the conversation back", async () => {
+      const { client, calls } = newClient();
+
+      // Through player.agentClient a mute can land while connecting, and the
+      // SDK reports "connected" before startSession resolves.
+      client.startSession();
+      client.setMicMuted(true);
+      expect(client.state).toMatchObject({ status: "connecting", muted: true });
+
+      await settle();
+
+      expect(calls.conversations[0].micMuted).toEqual(true);
+    });
+
+    it("stops showing muted when the SDK could not mute", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { client, calls, conversation } = await liveCall();
+
+      client.setMicMuted(true);
+      conversation.config.onError("Failed to set input muted state", new Error("no track"));
+
+      expect(client.state).toMatchObject({ kind: "voice", muted: false });
+
+      // Other errors, and errors from a call that has since ended, say
+      // nothing about this call's mic.
+      client.setMicMuted(true);
+      conversation.config.onError("Something else broke", {});
+      expect(client.state.muted).toEqual(true);
+
+      client.endSession();
+      client.startSession();
+      await settle();
+      calls.conversations[1].emitStatus("connected");
+      client.setMicMuted(true);
+      conversation.config.onError("Failed to set input muted state", new Error("stale"));
+      expect(client.state.muted).toEqual(true);
+
+      warn.mockRestore();
+    });
+
+    it("gives a muted call longer before hanging up", async () => {
+      const { client } = await liveCall({ silenceTimeoutMs: 10, mutedSilenceTimeoutMs: 80 });
+
+      client.setMicMuted(true);
+      await wait(40);
+      expect(client.state.kind).toEqual("voice");
+
+      await wait(80);
+      expect(client.state.kind).toEqual("none");
+      expect(client.state.thread.at(-1)).toMatchObject({ role: "divider", text: "Chat ended" });
+    });
+
+    it("goes back to the usual wait once unmuted", async () => {
+      const { client } = await liveCall({ silenceTimeoutMs: 10, mutedSilenceTimeoutMs: 1000 });
+
+      client.setMicMuted(true);
+      client.setMicMuted(false);
+      await wait(40);
+
+      expect(client.state.kind).toEqual("none");
+    });
+
+    it("waits twice the silence timeout when muted unless told otherwise", () => {
+      expect(newClient({ silenceTimeoutMs: 7 }).client.mutedSilenceTimeoutMs).toEqual(14);
+      expect(newClient({ silenceTimeoutMs: 7, mutedSilenceTimeoutMs: 9 }).client.mutedSilenceTimeoutMs).toEqual(9);
+    });
+  });
+
   it("suppresses the configured greeting for text sessions but not for calls", async () => {
     const { client, calls } = newClient();
 

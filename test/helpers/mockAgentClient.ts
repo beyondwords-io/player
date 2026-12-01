@@ -66,11 +66,13 @@ const SILENCE_TIMEOUT_MS = 30_000;
 
 interface MockAgentClientOptions {
   silenceTimeoutMs?: number;
+  mutedSilenceTimeoutMs?: number;
 }
 
 class MockAgentClient implements AgentClient {
   answerIndex: number;
   silenceTimeoutMs: number;
+  mutedSilenceTimeoutMs: number;
 
   // The mock can stop a reply on demand; the real SDK cannot (speaking over
   // the agent is the interrupt), so the panel checks before offering a tap.
@@ -85,7 +87,7 @@ class MockAgentClient implements AgentClient {
   silenceTimer: ReturnType<typeof setTimeout> | null;
   replying: boolean;
 
-  constructor({ silenceTimeoutMs }: MockAgentClientOptions = {}) {
+  constructor({ silenceTimeoutMs, mutedSilenceTimeoutMs }: MockAgentClientOptions = {}) {
     this.answerIndex = 0;
 
     // The panel constructs its own client, so the behaviour suite cannot reach
@@ -93,6 +95,7 @@ class MockAgentClient implements AgentClient {
     this.silenceTimeoutMs = silenceTimeoutMs
       ?? (typeof window !== "undefined" && (window as { __agentSilenceTimeoutMs?: number }).__agentSilenceTimeoutMs)
       ?? SILENCE_TIMEOUT_MS;
+    this.mutedSilenceTimeoutMs = mutedSilenceTimeoutMs ?? this.silenceTimeoutMs * 2;
     this.state = { kind: "none", status: "idle", muted: false, thread: [], announced: "" };
     this.store = writable(this.state);
     this.timers = new Set();
@@ -162,7 +165,7 @@ class MockAgentClient implements AgentClient {
     if (this.state.kind === "voice") { this.#armSilenceTimer(); }
   }
 
-  // The keyboard toggle mid-call: mic off, composer back, call still live.
+  // The strip's mic toggle: mic off, call still live.
   setMicMuted(muted: boolean): void {
     if (this.state.kind !== "voice") { return; }
 
@@ -297,12 +300,13 @@ class MockAgentClient implements AgentClient {
   }
 
   // Voice minutes only count while a call is live, so an idle call hangs up
-  // by itself. Anything the reader does re-arms it.
+  // by itself. Anything the reader does re-arms it; a muted call waits longer.
   #armSilenceTimer(): void {
     this.#disarmSilenceTimer();
     if (this.state.kind !== "voice" || this.state.status !== "listening") { return; }
 
-    this.silenceTimer = setTimeout(() => this.endSession("silence"), this.silenceTimeoutMs);
+    const timeout = this.state.muted ? this.mutedSilenceTimeoutMs : this.silenceTimeoutMs;
+    this.silenceTimer = setTimeout(() => this.endSession("silence"), timeout);
   }
 
   #disarmSilenceTimer(): void {

@@ -5,6 +5,7 @@
   import type { AgentClient } from "../../helpers/agentContracts";
   import type { DefaultPlayerTokens } from "../../helpers/defaultPlayerTokens";
   import { tick } from "svelte";
+  import ResizeObserver from "resize-observer-polyfill";
   import blurElement from "../../helpers/blurElement";
   import translate from "../../helpers/translate";
   import Orb from "./Orb.svelte";
@@ -12,6 +13,8 @@
   import ChatThread from "./ChatThread.svelte";
   import ArrowUp from "../svg_icons/default_player/ArrowUp.svelte";
   import VoiceMode from "../svg_icons/default_player/VoiceMode.svelte";
+  import Microphone from "../svg_icons/default_player/Microphone.svelte";
+  import MicrophoneMuted from "../svg_icons/default_player/MicrophoneMuted.svelte";
   import LockSimple from "../svg_icons/default_player/LockSimple.svelte";
 
   export let tokens: DefaultPlayerTokens;
@@ -44,6 +47,7 @@
   $: lastRow = thread[thread.length - 1];
   $: streaming = !!(lastRow?.role === "agent" && lastRow.streaming);
   $: inCall = kind === "voice" && status !== "connecting";
+  $: muted = $agentClient.muted;
 
   $: placeholder = agentPlaceholder || `${translate(hasContent ? "askAboutThisArticle" : "askAboutAnythingWeveCovered")}…`;
 
@@ -123,6 +127,52 @@
 
   const endCall = () => agentClient.endSession();
 
+  // The call stays live; only the reader's mic goes off. The agent can still
+  // be spoken to by typing, and End still hangs up.
+  const toggleMute = () => agentClient.setMicMuted(!muted);
+
+  // The mic pill says Mute or Unmute, which in some languages is long. On a
+  // narrow strip it keeps only its icon, and its words move to its label for
+  // screen readers, when showing them would run the strip past its edge or
+  // cut the call's status down to too little to read. Measured each time,
+  // with the words in place, and only the latest measurement counts.
+  const MIN_STATUS_WIDTH = 48;
+  let stripElement: HTMLDivElement | undefined;
+  let stripWidth = 0;
+  let micCompact = false;
+  let fitRun = 0;
+
+  $: micText = translate(muted ? "unmute" : "mute");
+  $: counterChars = formattedSecondsLeft.length;
+  $: inCall, muted, status, counterChars, stripWidth, fitStrip();
+
+  // Not bind:clientWidth: Svelte 4 measures that with an iframe inside the
+  // element, which would count as content reaching the strip's edge.
+  const observeWidth = (node: HTMLElement) => {
+    const observer = new ResizeObserver(() => { stripWidth = node.clientWidth; });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  };
+
+  const fitStrip = async () => {
+    const run = ++fitRun;
+    micCompact = false;
+    await tick();
+    if (run !== fitRun || !stripElement) { return; }
+
+    const box = stripElement.getBoundingClientRect();
+    if (!box.width) { return; }
+
+    const end = box.right - (parseFloat(getComputedStyle(stripElement).paddingRight) || 0);
+    const reach = Math.max(...[...stripElement.children].map((child) => child.getBoundingClientRect().right));
+    // A short status ("Muted") may sit in less room as long as it is whole.
+    const statusLabel = stripElement.querySelector(".strip-label, .strip-interrupt");
+    const statusCut = !!statusLabel && statusLabel.scrollWidth > statusLabel.clientWidth + 1
+      && statusLabel.getBoundingClientRect().width < MIN_STATUS_WIDTH;
+
+    micCompact = reach > end + 0.5 || statusCut;
+  };
+
   const handleKeydown = (event: KeyboardEvent): void => {
     agentClient.sendUserActivity();
 
@@ -177,16 +227,20 @@
     </div>
   {:else}
     {#if inCall}
-      <div class="composer strip" style="border-top-color: {tokens.divider}">
+      <div class="composer strip" style="border-top-color: {tokens.divider}" bind:this={stripElement} use:observeWidth>
         <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} generating={status === "talking"} />
-        {#if status === "talking" && agentClient.canInterrupt}
+        {#if status === "talking" && agentClient.canInterrupt && !muted}
           <!-- The whole label is the interrupt: speak over it, or tap. -->
           <button type="button" class="strip-interrupt" style="color: {tokens.text}; outline-color: {tokens.text}" on:click={stop} on:mouseup={blurElement}>
             {translate("talkingSpeakOverOrTap")}
           </button>
+        {:else if muted}
+          <!-- Speaking over the agent can't work with the mic off, so muted
+               outranks the talking hint. The orb still shows the agent talking. -->
+          <span class="strip-label" style="color: {tokens.text}">{translate("microphoneMuted")}</span>
         {:else if status === "talking"}
           <!-- The live agent has no client-side interrupt; speaking over it is the interrupt. -->
-          <span class="strip-label" style="color: {tokens.text}">Talking — speak over it</span>
+          <span class="strip-label" style="color: {tokens.text}">{translate("talkingSpeakOverIt")}</span>
         {:else}
           <span class="strip-label" style="color: {tokens.text}">{translate("listening")}</span>
         {/if}
@@ -194,6 +248,25 @@
         {#if voiceBudget !== null}
           <span class="counter" style="color: {tokens.muted}">{translate("timeLeft").replace("{time}", formattedSecondsLeft)}</span>
         {/if}
+        <!-- Says what pressing it does, like the call apps readers know: Mute,
+             then Unmute. The visible words are its name, so it needs no
+             aria-label or pressed state on top. -->
+        <button
+          type="button"
+          class="pill mic"
+          class:compact={micCompact}
+          style="border-color: {tokens.divider}; color: {tokens.text}; --bg: {muted ? tokens.pressed : "transparent"}; --hover-bg: {muted ? tokens.pressed : tokens.hover}; outline-color: {tokens.text}"
+          aria-label={micCompact ? micText : undefined}
+          on:click={toggleMute}
+          on:mouseup={blurElement}
+        >
+          {#if muted}
+            <MicrophoneMuted size={14} color={tokens.icon} />
+          {:else}
+            <Microphone size={14} color={tokens.icon} />
+          {/if}
+          {#if !micCompact}{micText}{/if}
+        </button>
         <button type="button" class="pill" style="border-color: {tokens.divider}; color: {tokens.text}; --hover-bg: {tokens.hover}; outline-color: {tokens.text}" on:click={endCall} on:mouseup={blurElement}>{translate("end")}</button>
       </div>
     {/if}
@@ -351,9 +424,14 @@
     white-space: nowrap;
   }
 
+  /* The label gives way first when the strip runs out of room, so the mic
+     toggle and End always stay on screen. */
   .strip-label {
-    flex-shrink: 0;
+    min-width: 0;
+    overflow: hidden;
     font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .strip-grow {
@@ -375,6 +453,32 @@
     outline-width: 2px;
     outline-style: solid;
     outline-offset: 2px;
+  }
+
+  /* The End pill with an icon in front. Its touch target grows to 44px tall;
+     the strip's 10px gap keeps it off End's. */
+  .pill.mic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+    background: var(--bg, transparent);
+  }
+
+  .pill.mic::before {
+    position: absolute;
+    inset: -8px 0;
+    content: "";
+  }
+
+  /* Icon only: a 28px disc, its target grown to 44px all round. */
+  .pill.mic.compact {
+    padding: 6px;
+  }
+
+  .pill.mic.compact::before {
+    inset: -8px;
   }
 
   .pill {
