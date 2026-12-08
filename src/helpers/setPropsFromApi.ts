@@ -288,6 +288,7 @@ const setProps = (player, data) => {
   set(player, "downloadFormats", settings.download_button_enabled ? ["mp3"] : []);
   set(player, "introsOutros", rewriteIntrosOutrosUrls(settings.intros_outros, player.mediaCustomUrl));
   set(player, "outroPlaybackMode", settings.outro_playback_mode);
+  set(player, "pauseBetweenMedia", settings.pause_between_media);
   set(player, "persistentAdImage", settings.persistent_ad_image);
   set(player, "duration", mediaDuration(player.summary ? content?.summarization : content));
   set(player, "widgetStyle", settings.widget_style);

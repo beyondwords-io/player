@@ -208,6 +208,7 @@ const settingsManifest = [
     options: indexOptions("introsOutros"), format: indexLabel("introsOutros"), parse: (raw) => Number(raw) },
   { key: "persistentAdImage", group: "Adverts", control: "select", options: bool, default: false, api: "persistent_ad_image" },
   { key: "outroPlaybackMode", group: "Adverts", control: "select", options: ["after-all", "after-each"], default: "after-all", api: "outro_playback_mode" },
+  { key: "pauseBetweenMedia", group: "Adverts", ...number(1000), api: "pause_between_media", needs: "an intro, an outro or an advert; in milliseconds, and zero is no pause" },
   { key: "preloadAdvertIndex", group: "Adverts", ...number(-1), advanced: true },
   { key: "minDurationForMidroll", group: "Adverts", ...number(2 * 60), advanced: true },
   { key: "minTimeUntilEndForMidroll", group: "Adverts", ...number(10), advanced: true },

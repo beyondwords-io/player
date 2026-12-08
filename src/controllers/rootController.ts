@@ -16,10 +16,6 @@ import chooseIntroOutro from "../helpers/chooseIntroOutro";
 import chooseMediaSession from "../helpers/chooseMediaSession";
 import chooseWidget from "../helpers/chooseWidget";
 
-// The pause, in milliseconds, either side of an intro, an outro or an advert,
-// so that one doesn't cut straight into the other.
-const pauseBetweenMedia = 300;
-
 class RootController {
   constructor(player, PlayerClass) {
     this.player = player;
@@ -696,7 +692,7 @@ class RootController {
   // change the media, because the media element updates as soon as they are set.
   #pauseBeforeNextMedia() {
     const playing = this.player.playbackState === "playing";
-    const remaining = pauseBetweenMedia - (performance.now() - this.heardAt);
+    const remaining = this.player.pauseBetweenMedia - (performance.now() - this.heardAt);
 
     this.player.mediaElement?.holdPlayback(playing && remaining > 0 ? remaining : 0);
   }

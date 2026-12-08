@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 // An intro, an outro and an advert are each separated from what plays next to
-// them by 0.3s of silence, so that one doesn't cut straight into the other. The
+// them by a pause, so that one doesn't cut straight into the other. Its length
+// is the pauseBetweenMedia setting, which the Player API sets to 0.3s here. The
 // pause is counted from when something was last heard, so playback doesn't
 // start with one and media that failed to play doesn't add one. Google IMA is
 // stubbed: each VAST advert plays for 300ms, or fails like a no-fill when its
@@ -196,13 +197,34 @@ test("transition pause behaviour: pausing during the pause keeps the next media 
   await expectHeard(page, ["content#0"]);
 });
 
+test("transition pause behaviour: the player's own pauseBetweenMedia replaces the one from the Player API, and zero turns the pause off", async ({ page }) => {
+  // Twice as long as the Player API's, so two pauses are counted for each.
+  await loadPlayer(page, { intro: true, outro: true, props: { pauseBetweenMedia: 600 } });
+
+  await pressPlay(page);
+  await expectHeard(page, ["intro", "pause", "pause", "content#0", "pause", "pause", "outro"]);
+
+  await page.evaluate(() => player.pauseBetweenMedia = 0);
+
+  await pressPlay(page);
+  await expectHeard(page, ["intro", "content#0", "outro"]);
+});
+
+test("transition pause behaviour: the pause is as long as the Player API says", async ({ page }) => {
+  await loadPlayer(page, { intro: true, settings: { pause_between_media: 600 } });
+
+  await pressPlay(page);
+  await expectHeard(page, ["intro", "pause", "pause", "content#0"]);
+});
+
 // content: the number of articles. long: whether they last two seconds, which
 // puts a mid-roll a second in. media: whether they have any audio. outro: true,
 // or "after-each" to play it after every article. segmentLimit: an access tier's
 // limit. ads: "<kind>:<placement>", where kind is vast, no-fill
-// (a VAST advert that fails) or custom. Every clip has its own duration so that
-// its URL is unique: played media is tracked by URL.
-const loadPlayer = async (page, { content = 1, long = false, media = true, intro = false, outro = false, ads = [], segmentLimit, playlist = false }) => {
+// (a VAST advert that fails) or custom. props: more settings for the player.
+// settings: more settings in the Player API's response. Every clip has its own
+// duration so that its URL is unique: played media is tracked by URL.
+const loadPlayer = async (page, { content = 1, long = false, media = true, intro = false, outro = false, ads = [], segmentLimit, playlist = false, props = {}, settings = {} }) => {
   const labels = {};
   const audio = (label, duration = 400 + 20 * Object.keys(labels).length) => {
     const url = silentAudio(duration);
@@ -233,10 +255,12 @@ const loadPlayer = async (page, { content = 1, long = false, media = true, intro
     settings: {
       player_style: "standard", theme: "light", embed_mode: "audio", variants: ["article"],
       analytics_enabled: false, outro_playback_mode: outro === "after-each" ? outro : "after-all",
+      pause_between_media: 300,
       intros_outros: [
         ...(intro ? [{ placement: "pre-roll", audio: audio("intro"), video: [] }] : []),
         ...(outro ? [{ placement: "post-roll", audio: audio("outro"), video: [] }] : []),
       ],
+      ...settings,
     },
     video_settings: { logo_image_position: "top-right" },
     ...(typeof segmentLimit === "number" ? { access_tier: { slug: "anonymous", segment_limit: segmentLimit, cta_text: "Subscribe", cta_url: null, summary: { allowed: true } } } : {}),
@@ -250,7 +274,7 @@ const loadPlayer = async (page, { content = 1, long = false, media = true, intro
     body: JSON.stringify(response),
   }));
 
-  await page.evaluate(([labels, playlist]) => {
+  await page.evaluate(([labels, playlist, props]) => {
     window.player = new BeyondWords.Player({
       target: ".beyondwords-player",
       widgetStyle: "none",
@@ -258,6 +282,7 @@ const loadPlayer = async (page, { content = 1, long = false, media = true, intro
       minDurationForMidroll: 0,
       minTimeUntilEndForMidroll: 0.5,
       ...(playlist ? { playlistId: 1 } : { contentId: "00000000-0000-4000-8000-000000000000" }),
+      ...props,
     });
     window.video = () => document.querySelector(".beyondwords-player video");
 
@@ -308,7 +333,7 @@ const loadPlayer = async (page, { content = 1, long = false, media = true, intro
       if (renderedSeconds(target) - clip.rendered >= 0.1) { clip.heard = true; }
     }, true);
     for (const type of ["pause", "ended", "emptied"]) { document.addEventListener(type, ({ target }) => window.stopped(target), true); }
-  }, [labels, playlist]);
+  }, [labels, playlist, props]);
 
   await expect.poll(() => page.evaluate(() => player.content.length)).toBe(content);
 };
