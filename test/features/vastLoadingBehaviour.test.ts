@@ -130,7 +130,7 @@ const loadPlayer = async (page, { ads, requestDelay, startAt = 0, segmentLimit, 
     language: "en",
     settings: {
       player_style: "standard", theme: "light", embed_mode: "audio", variants: ["article"],
-      analytics_enabled: false, outro_playback_mode: "after-all", intros_outros: [],
+      analytics_enabled: false, outro_playback_mode: "after-all", pause_between_media: 300, intros_outros: [],
     },
     video_settings: { logo_image_position: "top-right" },
     ...(segmentLimit ? { access_tier: { slug: "anonymous", segment_limit: segmentLimit, cta_text: "Subscribe", cta_url: null, summary: { allowed: true } } } : {}),
