@@ -21,7 +21,7 @@
   import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, DEFAULT_PLAYER_LAYOUT_STEP_COUNT, scaleTextMeasurements } from "../../helpers/defaultPlayerLayout";
   import { resolveFixedWidgetGeometry } from "../../helpers/defaultWidgetGeometry";
   import { mediaQueryMatches, subscribeMediaQuery } from "../../helpers/mediaQuery";
-  import { contentVariantHasSection } from "../../helpers/contentVariants";
+  import { firstSegmentPastLimit } from "../../helpers/contentVariants";
   import CaretDown from "../svg_icons/default_player/CaretDown.svelte";
   import SkipButton from "./SkipButton.svelte";
   import SpeedButton from "./SpeedButton.svelte";
@@ -202,14 +202,13 @@
   // Content access comes from the tier's segment limit: 0 locks the article to
   // its title, a number previews that many segments, anything else is full
   // access. The boundary is where playback will stop - the start of the first
-  // segment past the limit.
-  // One list holds both variants, so read the article's own segments: the limit
-  // is counted in those, and it does not truncate a summary (see
-  // withinSegmentLimit in contentVariants).
-  $: segments = (contentItem.segments || []).filter(({ section }) => contentVariantHasSection(false, section));
+  // segment past the limit, or the end when the whole article is within it.
+  // One list holds both variants, and the limit is counted in the article's own
+  // segments, leaving out images and background videos. It does not truncate a
+  // summary (see withinSegmentLimit in contentVariants).
   $: isTitleOnly = segmentLimit === 0 && !summary;
   $: isPreview = typeof segmentLimit === "number" && segmentLimit > 0 && !summary;
-  $: previewEndsAt = isPreview ? (segments[segmentLimit]?.startTime ?? 0) : 0;
+  $: previewEndsAt = isPreview ? (firstSegmentPastLimit(contentItem.segments, segmentLimit)?.startTime ?? duration) : 0;
   $: previewEnded = isPreview && segmentLimitReached;
 
   $: showTierCta = isTitleOnly || (isPreview && previewEnded && isStopped);

@@ -26,6 +26,45 @@ test("default player access tier behaviour", async ({ page }) => {
   expect(previewOfTheArticle.stoppedAt, "the article stops at its limit").toEqual(26);
   expect(previewOfTheArticle.reachedLimit).toEqual(true);
 
+  // An image has nothing to listen to, so it doesn't use up the limit: three
+  // segments are heard, although the image makes the third of them the fourth
+  // in the list. It is on the timeline with next to no duration.
+  const withAnImage = [
+    { section: "title", marker: "t", contentType: "text", startTime: 0, duration: 5 },
+    { section: "body", marker: "b1", contentType: "text", startTime: 5, duration: 20 },
+    { section: "body", marker: "i1", contentType: "image", startTime: 25, duration: 0.03 },
+    { section: "body", marker: "b2", contentType: "text", startTime: 25.03, duration: 19 },
+    { section: "body", marker: "b3", contentType: "text", startTime: 44, duration: 21 },
+  ];
+  const previewWithAnImage = await playThrough(page, { segments: withAnImage, summary: false, segmentLimit: 3, times: [1, 6, 26, 45] });
+
+  expect(previewOfTheArticle.timeLabel, "the preview is shown to end where it will").toEqual("0:01 / 0:25");
+  expect(previewWithAnImage.stoppedAt, "an image isn't counted towards the limit").toEqual(45);
+  expect(previewWithAnImage.reachedLimit).toEqual(true);
+  expect(previewWithAnImage.timeLabel, "nor towards where the preview is shown to end").toEqual("0:01 / 0:44");
+
+  // A video that plays in the background of what follows it isn't counted
+  // either. One that plays as a clip of its own is, so it is where this preview
+  // of two segments ends.
+  const withVideos = [
+    { section: "title", marker: "t", contentType: "text", startTime: 0, duration: 5 },
+    { section: "body", marker: "v1", contentType: "video", videoSettings: { playsInBackground: true }, startTime: 5, duration: 0.1 },
+    { section: "body", marker: "b1", contentType: "text", startTime: 5.1, duration: 20 },
+    { section: "body", marker: "v2", contentType: "video", videoSettings: { playsInBackground: false }, startTime: 25.1, duration: 0.1 },
+    { section: "body", marker: "b2", contentType: "text", startTime: 25.2, duration: 19 },
+  ];
+  const previewWithVideos = await playThrough(page, { segments: withVideos, summary: false, segmentLimit: 2, times: [1, 6, 25.15, 26] });
+
+  expect(previewWithVideos.stoppedAt, "a background video isn't counted, a video clip is").toEqual(25.15);
+  expect(previewWithVideos.timeLabel).toEqual("0:01 / 0:25");
+
+  // Four segments to hear and a limit of four: nothing is cut off, so the
+  // preview is shown to end where the article does.
+  const allWithinTheLimit = await playThrough(page, { segments: withAnImage, summary: false, segmentLimit: 4, times: [1, 6, 26, 45] });
+
+  expect(allWithinTheLimit.reachedLimit, "an article within its limit plays to the end").toEqual(false);
+  expect(allWithinTheLimit.timeLabel).toEqual("0:01 / 1:00");
+
   const wholeSummary = await playThrough(page, { segments, summary: true, segmentLimit: 2, times: [1, 7, 20, 29] });
 
   expect(wholeSummary.reachedLimit, "the summary is not truncated by the article's limit").toEqual(false);
@@ -112,8 +151,13 @@ const playThrough = async (page, params) => await page.evaluate(async (params) =
   BeyondWords.Player.destroyAll();
   const player = new BeyondWords.Player({ target: ".beyondwords-player" });
 
+  // A narrow bar shows the time that remains instead, or folds it away.
+  player.target.style.width = "512px";
+  player.target.style.maxWidth = "none";
+
   let reachedLimit = false;
   let stoppedAt = null;
+  let timeLabel = null;
 
   player.addEventListener("SegmentLimitReached", () => reachedLimit = true);
 
@@ -142,6 +186,7 @@ const playThrough = async (page, params) => await page.evaluate(async (params) =
     await new Promise((resolve) => setTimeout(resolve, 120));
 
     if (player.playbackState !== "playing" && stoppedAt === null) { stoppedAt = time; }
+    timeLabel ??= document.querySelector(".default-player .time")?.textContent.trim() || null;
   }
 
   const bar = document.querySelector(".default-player");
@@ -149,6 +194,7 @@ const playThrough = async (page, params) => await page.evaluate(async (params) =
   return {
     reachedLimit,
     stoppedAt,
+    timeLabel,
     playbackState: player.playbackState,
     barAfterwards: {
       label: bar?.querySelector(".title")?.textContent.trim() || null,

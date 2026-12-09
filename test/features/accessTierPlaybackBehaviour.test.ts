@@ -62,6 +62,36 @@ test("access tier playback behaviour: after a mid-roll, replaying an article cut
   await expect.poll(() => page.evaluate(() => window.replay.cutOffAfter), { timeout: 15000 }).toBeGreaterThan(800);
 });
 
+test("access tier playback behaviour: an image and a background video aren't counted towards a preview tier's limit", async ({ page }) => {
+  // Two segments are heard, a second each, although the image and the video
+  // make the second of them the fourth in the list. The preview stops where the
+  // next one starts.
+  const segments = [
+    { marker: "a", section: "body", content_type: "text", start_time: 0, duration: 1000 },
+    { marker: "image", section: "body", content_type: "image", start_time: 1000, duration: 0 },
+    { marker: "video", section: "body", content_type: "video", start_time: 1000, duration: 0, video_settings: { plays_in_background: true } },
+    { marker: "b", section: "body", content_type: "text", start_time: 1000, duration: 1000 },
+    { marker: "c", section: "body", content_type: "text", start_time: 2000, duration: 2000 },
+  ];
+  await loadPlayer(page, { content: 1, segments, accessTier: tier(2) });
+
+  await page.evaluate(() => {
+    window.heardUpTo = 0;
+    document.addEventListener("timeupdate", ({ target }) => window.heardUpTo = Math.max(window.heardUpTo, target.currentTime), true);
+  });
+
+  await pressPlay(page);
+  await expectPlayed(page, ["content#0"]);
+
+  expect(await page.evaluate(() => window.events)).toContain("SegmentLimitReached");
+
+  // The recorder reads the time a moment before the player does, so it can see
+  // just under two seconds on the tick that ends the preview.
+  const heardUpTo = await page.evaluate(() => window.heardUpTo);
+  expect(heardUpTo).toBeGreaterThan(1.9);
+  expect(heardUpTo).toBeLessThan(4);
+});
+
 test("access tier playback behaviour: replay on a preview tier starts with the intro again", async ({ page }) => {
   await loadPlayer(page, { content: 1, intro: true, outro: true, accessTier: tier(2) });
 
@@ -136,11 +166,12 @@ test("access tier playback behaviour: continuous playback doesn't move on from a
 // content: the number of articles. summaries: whether they have a summary,
 // which the backend leaves out when the tier doesn't allow it. long: whether
 // the articles last two seconds, so that a limit of one segment cuts them off a
-// second in. continuous: the length of the chain that continuous playback can
-// fetch, one item at a time.
+// second in. segments: the articles' own, in place of their two halves.
+// continuous: the length of the chain that continuous playback can fetch, one
+// item at a time.
 // Every clip has its own duration so that its URL is unique: played media is
 // tracked by URL.
-const loadPlayer = async (page, { content, summaries = false, long = false, intro = false, outro = false, ads = [], accessTier, playlist = false, continuous = 0, options = {} }) => {
+const loadPlayer = async (page, { content, summaries = false, long = false, segments, intro = false, outro = false, ads = [], accessTier, playlist = false, continuous = 0, options = {} }) => {
   const labels = {};
   const audio = (label, duration = 400 + 20 * Object.keys(labels).length) => {
     const url = silentAudio(duration);
@@ -152,12 +183,13 @@ const loadPlayer = async (page, { content, summaries = false, long = false, intr
   const withSummary = summaries && accessTier?.summary?.allowed !== false;
 
   const half = long ? 1000 : 200;
+  const length = segments ? Math.max(...segments.map(s => s.start_time + s.duration)) : long ? 2 * half : undefined;
 
   const item = (i) => ({
     id: id(i), title: `Item ${i}`, ads_enabled: true,
-    audio: audio(`content#${i}`, long ? 2 * half + 20 * i : undefined), video: [],
+    audio: audio(`content#${i}`, length && length + 20 * i), video: [],
     summarization: { audio: withSummary ? audio(`summary#${i}`) : [], video: [] },
-    segments: [
+    segments: segments || [
       { marker: `item-${i}-a`, section: "body", start_time: 0, duration: half },
       { marker: `item-${i}-b`, section: "body", start_time: half, duration: half },
     ],

@@ -198,6 +198,29 @@ describe("setPropsFromApi", () => {
       expect(player.apiProps.pauseBetweenMedia).toEqual(500);
     });
 
+    it("says what each segment is, so that an access tier's limit can leave out what isn't heard", async () => {
+      const segments = [
+        { marker: "a", section: "body", content_type: "text", start_time: 0, duration: 1000, video_settings: {} },
+        { marker: "b", section: "body", content_type: "image", start_time: 1000, duration: 26, video_settings: { enabled: true } },
+        { marker: "c", section: "body", content_type: "video", start_time: 1026, duration: 26, video_settings: { enabled: true, volume: 0, plays_in_background: true, hides_background_images: true, crop_coordinates: { "16:9": [0, 0, 100, 100] } } },
+        { marker: "d", section: "body", content_type: "video", start_time: 1052, duration: 26, video_settings: { plays_in_background: false } },
+        { marker: "e", section: "body", start_time: 1078, duration: 1000 }, // From before the API sent it.
+      ];
+      mocks.fetchJson.mockResolvedValue({ ...payload, content: [{ ...payload.content[0], segments }] });
+
+      const player = mockPlayer();
+      await setPropsFromApi(player);
+
+      const mapped = player.content[0].segments;
+
+      expect(mapped.map(({ marker, contentType }) => [marker, contentType])).toEqual([
+        ["a", "text"], ["b", "image"], ["c", "video"], ["d", "video"], ["e", undefined],
+      ]);
+      expect(mapped.map(({ videoSettings }) => videoSettings)).toEqual([
+        { playsInBackground: undefined }, { playsInBackground: undefined }, { playsInBackground: true }, { playsInBackground: false }, { playsInBackground: undefined },
+      ]);
+    });
+
     it("keeps the response inspectable when no content comes back", async () => {
       mocks.fetchJson.mockResolvedValue({ content: null });
 
