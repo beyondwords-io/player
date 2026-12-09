@@ -178,6 +178,26 @@ describe("setPropsFromApi", () => {
       expect(player.apiProps.playerStyle).toEqual("large");
     });
 
+    it("maps the pause between media, which is in milliseconds, and zero turns it off", async () => {
+      mocks.fetchJson.mockResolvedValue({ ...payload, settings: { ...payload.settings, pause_between_media: 0 } });
+
+      const player = { ...mockPlayer(), pauseBetweenMedia: 1000 };
+      await setPropsFromApi(player);
+
+      expect(player.pauseBetweenMedia).toEqual(0);
+      expect(player.apiProps.pauseBetweenMedia).toEqual(0);
+    });
+
+    it("keeps a pause between media that the embed set over the one from the API", async () => {
+      mocks.fetchJson.mockResolvedValue({ ...payload, settings: { ...payload.settings, pause_between_media: 500 } });
+
+      const player = mockPlayer({ pauseBetweenMedia: 0 });
+      await setPropsFromApi(player);
+
+      expect(player.pauseBetweenMedia).toEqual(0);
+      expect(player.apiProps.pauseBetweenMedia).toEqual(500);
+    });
+
     it("keeps the response inspectable when no content comes back", async () => {
       mocks.fetchJson.mockResolvedValue({ content: null });
 

@@ -6,6 +6,7 @@
 
   export let vastUrl;
   export let preloading;
+  export let held;
   export let placement;
   export let advertConsent;
   export let maxImageSize;
@@ -34,8 +35,8 @@
   $: adParams = vastUrlParams(vastUrl, placement, advertConsent, maxImageSize, projectId, playlistId, contentId, contentLanguage, platform, vendorIdentifier, bundleIdentifier, elementIsVisible(video));
   $: adTagUrl = withQueryParams(vastUrl, adParams);
 
-  $: adsManager && !preloading && playbackState === "playing" && loadAds();
-  $: adsManager, !preloading && (playbackState === "playing" ? adsManager?.resume() : adsManager?.pause());
+  $: adsManager && !preloading && !held && playbackState === "playing" && loadAds();
+  $: adsManager, !preloading && !held && (playbackState === "playing" ? adsManager?.resume() : adsManager?.pause());
 
   const initializeIMA = () => {
     google.ima.settings.setDisableCustomPlaybackForIOS10Plus(true);

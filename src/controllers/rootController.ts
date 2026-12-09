@@ -198,6 +198,9 @@ class RootController {
   }
 
   handleCurrentTimeUpdated() {
+    // The media element is paused while a VAST advert plays, and its time also
+    // updates when a paused element seeks, which isn't heard.
+    if (this.#isVastAdvert() || !this.player.mediaElement.video.paused) { this.heardAt = performance.now(); }
     if (!this.midrollPlayed) { this.#chooseAndSetAdvert(); }
 
     const atTheStart = this.player.currentTime <= EPSILON;
@@ -215,10 +218,15 @@ class RootController {
   }
 
   handlePlaybackEnded(event) {
+    // Heard up to its end, later than its last time update. Content restored at
+    // its end after a post-roll ends again unheard but counts too, so what follows
+    // it, e.g. an outro, waits a whole pause from there.
+    if (event?.type === "PlaybackEnded") { this.heardAt = performance.now(); }
     if (this.#isMidrollAdvert()) { this.midrollPlayed = true; }
     this.segmentPlayed = false;
 
     const wasIntro = this.#isIntro();
+    const wasOutro = this.#isOutro();
     const wasAdvert = this.#isAdvert();
 
     // A tier's segment limit applies to the article, so playback stops after each
@@ -240,6 +248,7 @@ class RootController {
     if (endsPlayback) {
       this.#stopPlayback();
     } else {
+      if (wasOutro) { this.#pauseBeforeNextMedia(); } // Another playlist item follows the outro when it plays after each.
       this.#setTrack(i => i + 1);
     }
   }
@@ -540,6 +549,7 @@ class RootController {
     delete this.playedAtTheEnd;
     delete this.prevTime; // Or a replay after a mid-roll jumps back to where the content stopped.
     this.player.playbackState = "stopped";
+    this.player.mediaElement?.holdPlayback(0); // Or a replay straight away waits for a pause that has nothing after it. Once stopped, or ending it plays what it held back.
     this.#setTime(() => 0);
     this.#chooseAndSetIntroOutro({ atTheStart: true });
   }
@@ -637,6 +647,11 @@ class RootController {
     const outroStarted = !wasOutro && isOutro;
     const outroFinished = wasOutro && !isOutro;
 
+    // After an intro and before an outro. The content is restored at its end
+    // after an outro, like after a post-roll.
+    if (introFinished || outroStarted) { this.#pauseBeforeNextMedia(); }
+    if (outroFinished) { this.player.mediaElement?.holdPlayback(0); }
+
     if (introStarted || outroStarted) { this.#overridePlayerState(); this.player.currentTime = 0; }
 
     this.player.introsOutrosIndex = index;
@@ -654,11 +669,32 @@ class RootController {
     const advertsStarted = !wasAdvert && isAdvert;
     const advertsFinished = wasAdvert && !isAdvert;
 
+    // Either side of an advert. After a post-roll the content is restored at
+    // its end, where it has to play straight away to end again: it would start
+    // over if a pause that is still under way held it there.
+    const trackChanged = this.player.contentIndex !== this.prevContent;
+    const contentEnded = !trackChanged && this.playedAtTheEnd?.includes(this.player.advertIndex);
+
+    if (advertsStarted || (advertsFinished && !contentEnded)) { this.#pauseBeforeNextMedia(); }
+    if (advertsFinished && contentEnded) { this.player.mediaElement?.holdPlayback(0); }
+
     if (advertsStarted)  { this.#overridePlayerState(); this.player.currentTime = 0; }
 
     this.player.advertIndex = index;
 
     if (advertsFinished) { this.#restorePlayerState(); }
+  }
+
+  // Holds the next media back until the pause is up, counted from when something
+  // was last heard. So there is no pause when playback starts with an advert,
+  // after media that failed to play, or where one has already passed, e.g. either
+  // side of content that was skipped. Call this before setting the props that
+  // change the media, because the media element updates as soon as they are set.
+  #pauseBeforeNextMedia() {
+    const playing = this.player.playbackState === "playing";
+    const remaining = this.player.pauseBetweenMedia - (performance.now() - this.heardAt);
+
+    this.player.mediaElement?.holdPlayback(playing && remaining > 0 ? remaining : 0);
   }
 
   #overridePlayerState() {

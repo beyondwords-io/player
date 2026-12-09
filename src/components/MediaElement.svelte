@@ -59,13 +59,29 @@
   let loadedMedia;
   let timeUpdateTimeout;
   let noSourcesTimeout;
+  let holdTimeout = null;
 
   const setTime = (t) => time = t;
   const preferVideo = () => videoMightBeShown;
   const hasVideo = () => sources.some(s => s.format === "video");
   export const hasNoSources = () => !!mediaObject && sources.length === 0 && !vastUrl;
 
+  // Leaves a moment of silence before the next media starts, e.g. between an
+  // advert and the content. Only the start is held back: the player's state has
+  // already moved on, so nothing is left to do when the time is up but play.
+  // Zero milliseconds ends a hold that is under way. A hidden page isn't held,
+  // because its timers are throttled, or suspended on a locked phone, and
+  // nothing else would start the media.
+  export const holdPlayback = (milliseconds) => {
+    if (document.hidden) { milliseconds = 0; }
+
+    clearTimeout(holdTimeout);
+    holdTimeout = milliseconds ? setTimeout(() => holdTimeout = null, milliseconds) : null;
+  };
+
   const play = () => {
+    if (holdTimeout) { return; }
+
     if (video?.paused) {
       video?.play()?.catch(handlePlayError);
 
@@ -115,7 +131,7 @@
   $: preloadVastUrl = preloadAdvert?.vastUrl;
 
   $: controlPlayback = !vastUrl && (metadataLoaded || isIosSafari());
-  $: controlPlayback && (playbackState === "playing" ? play() : pause());
+  $: holdTimeout, controlPlayback && (playbackState === "playing" ? play() : pause()); // Runs again when a hold ends.
   $: vastUrl && pause(); // The content mustn't play while a VAST advert loads.
 
   $: videoBehindStaticWidget = videoBehindWidget && widgetTarget;
@@ -361,11 +377,14 @@
 
     return () => {
       clearTimeout(noSourcesTimeout);
+      clearTimeout(holdTimeout);
       removeEventListener("fullscreenchange", listener1);
       removeEventListener("fullscreenchange", listener2);
     };
   });
 </script>
+
+<svelte:document on:visibilitychange={() => document.hidden && holdPlayback(0)} />
 
 {#if content.length > 0}
   <div class="media-element {position}" class:animating={timeout} class:behind-static={videoBehindStatic || videoBehindStaticWidget} class:behind-sliding-widget={videoBehindSlidingWidget} class:headless={!showUserInterface} class:minimal-ui={isMinimalUi} {style}>
@@ -399,7 +418,7 @@
 
       {#if vastUrl || preloadVastUrl}
         {#key vastUrl || preloadVastUrl}
-          <VastContainer vastUrl={vastUrl || preloadVastUrl} preloading={!!preloadVastUrl && !vastUrl} {onEvent} {placement} {advertConsent} {maxImageSize} {projectId} {playlistId} {contentId} {contentLanguage} {platform} {vendorIdentifier} {bundleIdentifier} {video} bind:playbackState bind:duration bind:currentTime />
+          <VastContainer vastUrl={vastUrl || preloadVastUrl} preloading={!!preloadVastUrl && !vastUrl} held={!!holdTimeout} {onEvent} {placement} {advertConsent} {maxImageSize} {projectId} {playlistId} {contentId} {contentLanguage} {platform} {vendorIdentifier} {bundleIdentifier} {video} bind:playbackState bind:duration bind:currentTime />
         {/key}
       {/if}
 

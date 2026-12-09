@@ -169,7 +169,7 @@ const loadPlayer = async (page, { content, summaries = false, long = false, intr
     language: "en",
     settings: {
       player_style: "standard", theme: "light", embed_mode: "audio", variants: ["article", "summary"],
-      analytics_enabled: false, outro_playback_mode: "after-all",
+      analytics_enabled: false, outro_playback_mode: "after-all", pause_between_media: 300,
       intros_outros: [
         intro && { placement: "pre-roll", audio: audio("intro"), video: [] },
         outro && { placement: "post-roll", audio: audio("outro"), video: [] },

@@ -74,6 +74,7 @@
   export let minDurationForMidroll = 2 * 60;
   export let minTimeUntilEndForMidroll = 10;
   export let outroPlaybackMode = "after-all";
+  export let pauseBetweenMedia = 1000; // The silence, in milliseconds, either side of an intro, an outro or an advert.
   export let persistentAdImage = false;
   export let persistentIndex = -1;
   export let duration = 0;
