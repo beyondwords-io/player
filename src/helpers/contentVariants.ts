@@ -6,12 +6,13 @@ const contentVariantHasSection = (summary, section) => {
   }
 };
 
-// Content has one list of segments holding every variant, so a segment index is
-// a position in that list, not in the variant being played. For the full
-// article the two coincide, because its title and body come first; for the
-// summary they do not - its segments start after the body, e.g. at 24 of 27.
-const variantSegmentIndex = (segments, index, summary) => (
-  (segments || []).slice(0, Math.max(0, index)).filter(({ section }) => contentVariantHasSection(summary, section)).length
+// Content has one list of segments holding every variant, and an access tier's
+// segment_limit counts those of the article. An image has nothing to listen to,
+// so it isn't counted: with a limit of five and an image among the first six
+// segments, there are five to hear. Nor is a video that plays in the background
+// of the segments after it, unlike one that plays as a clip of its own.
+const countsTowardsSegmentLimit = ({ section, contentType, videoSettings }) => (
+  contentVariantHasSection(false, section) && contentType !== "image" && !(contentType === "video" && videoSettings?.playsInBackground)
 );
 
 // An access tier's segment_limit counts the segments of the article, so it is
@@ -25,7 +26,14 @@ const withinSegmentLimit = (segments, index, summary, segmentLimit) => {
   if (summary) { return true; }
   if (index < 0) { return true; }
 
-  return variantSegmentIndex(segments, index, summary) < segmentLimit;
+  return (segments || []).slice(0, index).filter(countsTowardsSegmentLimit).length < segmentLimit;
 };
 
-export { contentVariantHasSection, variantSegmentIndex, withinSegmentLimit };
+// Where a preview of the article is shown to stop: the first segment to be
+// heard that the limit doesn't allow. There is none when the article is within
+// the limit. Playback stops a moment sooner when an image comes right before it.
+const firstSegmentPastLimit = (segments, segmentLimit) => (
+  (segments || []).filter(countsTowardsSegmentLimit).find((_segment, position) => !(position < segmentLimit))
+);
+
+export { contentVariantHasSection, firstSegmentPastLimit, withinSegmentLimit };

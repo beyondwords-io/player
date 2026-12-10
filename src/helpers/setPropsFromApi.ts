@@ -432,6 +432,10 @@ const mapContentProp = (player, data) => {
       xpath: segment.xpath,
       md5: segment.md5,
       section: segment.section,
+      contentType: segment.content_type,
+      videoSettings: {
+        playsInBackground: segment.video_settings?.plays_in_background,
+      },
       startTime: typeof segment.start_time === "number" ? segment.start_time / 1000 : null,
       duration: typeof segment.duration === "number" ? segment.duration / 1000 : null,
       words: (segment.words || []).map((word) => ({
