@@ -243,6 +243,44 @@ describe("ChatPanel", () => {
     });
   });
 
+  // A folded agent panel keeps a live call within reach and nothing else.
+  it("keeps only a live call's strip when folded (callOnly)", async () => {
+    vi.useFakeTimers();
+    window.disableAnimation = true;
+    const target = document.createElement("div");
+    const agentClient = new MockAgentClient();
+    const component = new ChatPanel({
+      target,
+      props: { tokens: { radius: {} }, agentClient, shortcuts: ["What's new?"], callOnly: true },
+    });
+
+    const shown = () => ({
+      chips: !!target.querySelector(".empty-chips"),
+      thread: !!target.querySelector(".live-region"),
+      composer: !!target.querySelector(".composer input"),
+      strip: target.querySelector(".strip")?.textContent.replace(/\s+/g, " ").trim() || null,
+      line: target.querySelector(".strip")?.classList.contains("call-only") ?? null,
+    });
+
+    expect(shown(), "no call: nothing at all").toEqual({ chips: false, thread: false, composer: false, strip: null, line: null });
+
+    agentClient.startSession();
+    await tick();
+    expect(shown().strip, "connecting can be cancelled").toEqual("Connecting… Cancel");
+
+    await vi.advanceTimersByTimeAsync(0);
+    await tick();
+    expect(shown(), "in a call: the strip, without its own line").toEqual({ chips: false, thread: false, composer: false, strip: "Listening… Mute End", line: true });
+
+    component.$set({ callOnly: false });
+    await tick();
+    expect(shown(), "unfolded: the whole panel").toEqual({ chips: true, thread: true, composer: true, strip: "Listening… Mute End", line: false });
+
+    component.$destroy();
+    delete window.disableAnimation;
+    vi.useRealTimers();
+  });
+
   it("invites questions about the archive when there is no article", async () => {
     const target = document.createElement("div");
     const component = new ChatPanel({

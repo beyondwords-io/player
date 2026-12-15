@@ -33,6 +33,10 @@
   export let showSlashButton = true;
   // The agent-only embed can stand on a page with no article to ask about.
   export let hasContent = true;
+  // A folded panel keeps only a live call's strip, so a reader who folds it
+  // mid-call can still see the mic is on, mute it, or hang up. The panel that
+  // holds the strip draws the line above it.
+  export let callOnly = false;
 
   let input = "";
   let threadElement: HTMLDivElement | undefined;
@@ -196,30 +200,35 @@
 </script>
 
 <div class="chat-panel">
-  <ChatShortcuts empty={true} open={thread.length === 0 && shortcuts.length > 0 && (locked || textAvailable)} questions={shortcuts} {tokens} onSelect={send} />
-  <ChatThread {thread} {announced} {ctaText} {ctaUrl} {tokens} bind:threadElement />
-  <ChatShortcuts open={shortcutsOpen} questions={shortcutRows} {tokens} onSelect={send} />
+  {#if !callOnly}
+    <ChatShortcuts empty={true} open={thread.length === 0 && shortcuts.length > 0 && (locked || textAvailable)} questions={shortcuts} {tokens} onSelect={send} />
+    <ChatThread {thread} {announced} {ctaText} {ctaUrl} {tokens} bind:threadElement />
+    <ChatShortcuts open={shortcutsOpen} questions={shortcutRows} {tokens} onSelect={send} />
+  {/if}
 
   {#if budgetSpent || lockedAsked}
-    <div class="composer spent" style="border-top-color: {tokens.divider}">
-      <LockSimple size={15} color={tokens.icon} />
-      <span class="spent-copy" style="color: {tokens.muted}">
-        {#if lockedAsked}
-          <!-- The CTA above the composer already says it; no need to repeat. -->
-        {:else if spentReason === "voice"}
-          {translate("freeConversationTimeUsed")}
-        {:else}
-          {translate(questionBudget === 1 ? "freeQuestionUsed" : "freeQuestionsUsed").replace("{n}", String(questionBudget))}
+    <!-- No call outlives the allowance, so a folded panel has nothing here. -->
+    {#if !callOnly}
+      <div class="composer spent" style="border-top-color: {tokens.divider}">
+        <LockSimple size={15} color={tokens.icon} />
+        <span class="spent-copy" style="color: {tokens.muted}">
+          {#if lockedAsked}
+            <!-- The CTA above the composer already says it; no need to repeat. -->
+          {:else if spentReason === "voice"}
+            {translate("freeConversationTimeUsed")}
+          {:else}
+            {translate(questionBudget === 1 ? "freeQuestionUsed" : "freeQuestionsUsed").replace("{n}", String(questionBudget))}
+          {/if}
+        </span>
+        {#if ctaText && ctaUrl}
+          <a class="subscribe" href={ctaUrl} target="_blank" rel="noopener noreferrer" style="color: {tokens.link}; border-bottom-color: {tokens.underline}; outline-color: {tokens.text}">{ctaText}</a>
+        {:else if ctaText}
+          <span class="subscribe" style="color: {tokens.muted}">{ctaText}</span>
         {/if}
-      </span>
-      {#if ctaText && ctaUrl}
-        <a class="subscribe" href={ctaUrl} target="_blank" rel="noopener noreferrer" style="color: {tokens.link}; border-bottom-color: {tokens.underline}; outline-color: {tokens.text}">{ctaText}</a>
-      {:else if ctaText}
-        <span class="subscribe" style="color: {tokens.muted}">{ctaText}</span>
-      {/if}
-    </div>
+      </div>
+    {/if}
   {:else if status === "connecting"}
-    <div class="composer strip" style="border-top-color: {tokens.divider}">
+    <div class="composer strip" class:call-only={callOnly} style="border-top-color: {tokens.divider}">
       <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} generating={true} />
       <span class="strip-label" style="color: {tokens.text}">{translate("connecting")}</span>
       <span class="strip-grow"></span>
@@ -227,7 +236,7 @@
     </div>
   {:else}
     {#if inCall}
-      <div class="composer strip" style="border-top-color: {tokens.divider}" bind:this={stripElement} use:observeWidth>
+      <div class="composer strip" class:call-only={callOnly} style="border-top-color: {tokens.divider}" bind:this={stripElement} use:observeWidth>
         <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} generating={status === "talking"} />
         {#if status === "talking" && agentClient.canInterrupt && !muted}
           <!-- The whole label is the interrupt: speak over it, or tap. -->
@@ -270,49 +279,51 @@
         <button type="button" class="pill" style="border-color: {tokens.divider}; color: {tokens.text}; --hover-bg: {tokens.hover}; outline-color: {tokens.text}" on:click={endCall} on:mouseup={blurElement}>{translate("end")}</button>
       </div>
     {/if}
-    <div class="composer" class:borderless={inCall} style="border-top-color: {tokens.divider}">
-      {#if showSlashButton && shortcuts.length > 0 && (locked || textAvailable)}
-        <button
-          type="button"
-          class="slash"
-          style="border-color: {tokens.divider}; --bg: {shortcutsOpen ? tokens.pressed : tokens.background}; --hover-bg: {tokens.pressed}; color: {tokens.muted}; outline-color: {tokens.text}"
-          aria-label={translate("shortcuts")}
-          aria-expanded={shortcutsOpen}
-          on:click={() => shortcutsOpen = !shortcutsOpen}
-          on:mouseup={blurElement}
-        >/</button>
-      {/if}
+    {#if !callOnly}
+      <div class="composer" class:borderless={inCall} style="border-top-color: {tokens.divider}">
+        {#if showSlashButton && shortcuts.length > 0 && (locked || textAvailable)}
+          <button
+            type="button"
+            class="slash"
+            style="border-color: {tokens.divider}; --bg: {shortcutsOpen ? tokens.pressed : tokens.background}; --hover-bg: {tokens.pressed}; color: {tokens.muted}; outline-color: {tokens.text}"
+            aria-label={translate("shortcuts")}
+            aria-expanded={shortcutsOpen}
+            on:click={() => shortcutsOpen = !shortcutsOpen}
+            on:mouseup={blurElement}
+          >/</button>
+        {/if}
 
-      <input
-        bind:value={input}
-        class="input"
-        style="color: {tokens.text}; --placeholder-color: {tokens.placeholder}; outline-color: {tokens.text}"
-        placeholder={placeholder}
-        aria-label={placeholder}
-        disabled={!locked && !textAvailable}
-        on:keydown={handleKeydown}
-      />
+        <input
+          bind:value={input}
+          class="input"
+          style="color: {tokens.text}; --placeholder-color: {tokens.placeholder}; outline-color: {tokens.text}"
+          placeholder={placeholder}
+          aria-label={placeholder}
+          disabled={!locked && !textAvailable}
+          on:keydown={handleKeydown}
+        />
 
-      {#if showCounter}
-        <span class="counter" style="color: {tokens.muted}">{translate("questionsRemaining").replace("{remaining}", String(questionsLeft)).replace("{total}", String(questionBudget))}</span>
-      {/if}
+        {#if showCounter}
+          <span class="counter" style="color: {tokens.muted}">{translate("questionsRemaining").replace("{remaining}", String(questionsLeft)).replace("{total}", String(questionBudget))}</span>
+        {/if}
 
-      {#if voiceAvailable && !locked && kind === "none"}
-        <button type="button" class="voice" style="background: {tokens.subtle}; --hover-bg: {tokens.pressed}; outline-color: {tokens.text}" aria-label={translate("startVoiceConversation")} on:click={startCall} on:mouseup={blurElement}>
-          <VoiceMode size={20} color={tokens.icon} />
-        </button>
-      {/if}
+        {#if voiceAvailable && !locked && kind === "none"}
+          <button type="button" class="voice" style="background: {tokens.subtle}; --hover-bg: {tokens.pressed}; outline-color: {tokens.text}" aria-label={translate("startVoiceConversation")} on:click={startCall} on:mouseup={blurElement}>
+            <VoiceMode size={20} color={tokens.icon} />
+          </button>
+        {/if}
 
-      {#if streaming}
-        <button type="button" class="send" style="background: {tokens.sendBackground}; outline-color: {tokens.text}" aria-label={translate("stop")} on:click={stop} on:mouseup={blurElement}>
-          <span class="stop-square" style="background: {tokens.sendIcon}"></span>
-        </button>
-      {:else}
-        <button type="button" class="send" disabled={!locked && !textAvailable} style="background: {tokens.sendBackground}; outline-color: {tokens.text}" aria-label={translate("send")} on:click={() => send()} on:mouseup={blurElement}>
-          <ArrowUp size={16} color={tokens.sendIcon} />
-        </button>
-      {/if}
-    </div>
+        {#if streaming}
+          <button type="button" class="send" style="background: {tokens.sendBackground}; outline-color: {tokens.text}" aria-label={translate("stop")} on:click={stop} on:mouseup={blurElement}>
+            <span class="stop-square" style="background: {tokens.sendIcon}"></span>
+          </button>
+        {:else}
+          <button type="button" class="send" disabled={!locked && !textAvailable} style="background: {tokens.sendBackground}; outline-color: {tokens.text}" aria-label={translate("send")} on:click={() => send()} on:mouseup={blurElement}>
+            <ArrowUp size={16} color={tokens.sendIcon} />
+          </button>
+        {/if}
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -537,6 +548,11 @@
   .composer.borderless {
     border-top: none;
     padding-top: 8px;
+  }
+
+  /* The folded panel's hairline already separates it from the header. */
+  .composer.call-only {
+    border-top: none;
   }
 
   .spent-copy {

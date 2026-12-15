@@ -20,6 +20,7 @@
   import mediaDuration from "../../helpers/mediaDuration";
   import planDefaultPlayerLayout, { DEFAULT_PLAYER_LAYOUT_MEASUREMENTS, DEFAULT_PLAYER_LAYOUT_STEP_COUNT, scaleTextMeasurements } from "../../helpers/defaultPlayerLayout";
   import { resolveFixedWidgetGeometry } from "../../helpers/defaultWidgetGeometry";
+  import anchoredToBottom from "../../helpers/anchoredToBottom";
   import { mediaQueryMatches, subscribeMediaQuery } from "../../helpers/mediaQuery";
   import { firstSegmentPastLimit } from "../../helpers/contentVariants";
   import CaretDown from "../svg_icons/default_player/CaretDown.svelte";
@@ -106,8 +107,14 @@
   export let agentCtaUrl = undefined;
   export let videoIsBehind = false;
   export let aspectRatio = 16 / 9;
+  // The agent on its own folds down to its header, the way a chat window
+  // minimises. Bound to the player, so an embed can start it folded.
+  export let agentMinimized = false;
 
   let element;
+  let agentToggle;
+  let agentBody;
+  let anchoredBottom = false;
   let barElement;
   let chatWidthSizer;
   let width = 600;
@@ -458,6 +465,45 @@
     ? translate("askAgent").replace("{name}", agentName)
     : translate(hasContent ? "askAboutThisArticle" : "askAboutAnythingWeveCovered");
 
+  // Folding the agent away does not end a call, so a call keeps its strip:
+  // the reader can still see the mic is on, mute it, or hang up.
+  $: agentBodyShown = !agentMinimized || callLive;
+
+  // The caret points the way the panel will move. In the page it unfolds
+  // downward. Floating at the bottom of the window it grows upward, and
+  // folding drops the header to the bottom edge.
+  $: caretUp = anchoredBottom ? agentMinimized : !agentMinimized;
+
+  const measureAnchor = () => { anchoredBottom = anchoredToBottom(element); };
+  $: agentOnly, isFixed, element && tick().then(measureAnchor);
+
+  // Svelte stops updating a block once it starts to leave, so class:animating
+  // never reaches a closing panel, and the style reset then cancels its slide:
+  // it would sit at full height and vanish. Mark it on the way out instead.
+  const panelOutroStarted = (event) => {
+    event.currentTarget.classList.add("animating");
+    transitionsRunning += 1;
+  };
+
+  const toggleAgentMinimized = () => { agentMinimized = !agentMinimized; };
+
+  // Folding takes away whatever had focus in the panel, except a call's
+  // strip, so focus goes to the header that brings it back. The embed can
+  // fold it too (agentMinimized), so this follows the prop, not the click.
+  let wasMinimized = agentMinimized;
+  $: if (agentMinimized !== wasMinimized) {
+    wasMinimized = agentMinimized;
+    if (agentMinimized) { keepFocusOnFold(); }
+  }
+
+  const keepFocusOnFold = () => {
+    const active = typeof document === "undefined" ? null : document.activeElement;
+    if (!agentBody || !active || !agentBody.contains(active)) { return; }
+    if (callLive && active.closest(".strip")) { return; }
+
+    agentToggle?.focus();
+  };
+
   $: playPauseLabel = isPlaying ? translate("pauseAudio") : translate("playAudio");
 
   $: versionItems = [
@@ -647,6 +693,9 @@
     infoOpen = false;
     queueOpen = false;
     openMenu = null;
+
+    // The agent on its own has no Chat control to close; it folds instead.
+    if (agentOnly) { agentMinimized = true; }
   };
 
   onMount(() => {
@@ -678,11 +727,15 @@
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
 
+    measureAnchor();
+    window.addEventListener("resize", measureAnchor);
+
     return () => {
       observer.disconnect();
       unsubscribeDocked();
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
+      window.removeEventListener("resize", measureAnchor);
     };
   });
 </script>
@@ -741,7 +794,7 @@
         transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }}
         on:introstart={() => transitionsRunning += 1}
         on:introend={() => transitionsRunning -= 1}
-        on:outrostart={() => transitionsRunning += 1}
+        on:outrostart={panelOutroStarted}
         on:outroend={() => transitionsRunning -= 1}
       >
         <ChatPanel
@@ -761,28 +814,80 @@
     {/if}
   {:else if agentOnly}
     <div class="agent-header">
-      <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} />
-      <span class="agent-prompt" style="color: {tokens.text}">{agentPrompt}</span>
-    </div>
-    <div class="hairline" style="background: {tokens.divider}"></div>
+      <!-- The whole header folds the panel and brings it back, like the Chat
+           control in the bar. The prompt is its name; aria-expanded says
+           which way it goes. -->
+      <button
+        type="button"
+        class="agent-toggle"
+        style="border-radius: {tokens.radius.bar}; outline-color: {tokens.text}; --hover-bg: {tokens.hover}; --pressed-bg: {tokens.pressed}"
+        aria-expanded={!agentMinimized}
+        bind:this={agentToggle}
+        on:click={toggleAgentMinimized}
+        on:mouseup={blurElement}
+      >
+        <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} />
+        <span class="agent-prompt" style="color: {tokens.text}">{agentPrompt}</span>
+        <span class="agent-caret" class:flipped={caretUp} style="border-radius: {tokens.radius.control}">
+          <CaretDown size={16} color={tokens.icon} />
+        </span>
+      </button>
 
-    <!-- Locked is handled inside the panel: the reader can still ask, and the
-         answer is the publisher's offer with their question above it. -->
-    <ChatPanel
-      {tokens}
-      {agentClient}
-      {agentPlaceholder}
-      {agentVoice}
-      {agentQuestionsLimit}
-      {agentVoiceSecondsLimit}
-      {agentQuestionsRemaining}
-      {agentVoiceSecondsRemaining}
-      {onAgentQuestion}
-      {shortcuts}
-      ctaText={agentCta}
-      ctaUrl={agentCtaHref}
-      {hasContent}
-      showSlashButton={false} />
+      {#if isWidget && showClose}
+        <span class="agent-close">
+          <DefaultUtilityControls
+            infoOpen={false}
+            onClose={handleCloseWidget}
+            onDownload={handleDownload}
+            onToggleInfo={toggleInfo}
+            onToggleOverflow={openMenuAt("overflow")}
+            onToggleQueue={toggleQueue}
+            overflowOpen={false}
+            queueOpen={false}
+            showClose={true}
+            showDownload={false}
+            showInfo={false}
+            showOverflow={false}
+            showQueue={false}
+            showTierLock={false}
+            {tokens} />
+        </span>
+      {/if}
+    </div>
+
+    {#if agentBodyShown}
+      <div
+        class="chat-unfold agent-body"
+        class:animating={transitionsRunning > 0}
+        bind:this={agentBody}
+        transition:slide|local={{ duration: agentMinimized ? collapseMs : unfoldMs, easing: cubicOut }}
+        on:introstart={() => transitionsRunning += 1}
+        on:introend={() => transitionsRunning -= 1}
+        on:outrostart={panelOutroStarted}
+        on:outroend={() => transitionsRunning -= 1}
+      >
+        <div class="hairline" style="background: {tokens.divider}"></div>
+
+        <!-- Locked is handled inside the panel: the reader can still ask, and the
+             answer is the publisher's offer with their question above it. -->
+        <ChatPanel
+          {tokens}
+          {agentClient}
+          {agentPlaceholder}
+          {agentVoice}
+          {agentQuestionsLimit}
+          {agentVoiceSecondsLimit}
+          {agentQuestionsRemaining}
+          {agentVoiceSecondsRemaining}
+          {onAgentQuestion}
+          {shortcuts}
+          ctaText={agentCta}
+          ctaUrl={agentCtaHref}
+          {hasContent}
+          callOnly={agentMinimized}
+          showSlashButton={false} />
+      </div>
+    {/if}
   {:else}
   <div class="bar" class:compact={foldSkips} bind:this={barElement} use:observeBarWidth>
     <Visibility {onEvent} enabled={!isWidget} bind:isVisible bind:relativeY bind:absoluteY>
@@ -893,7 +998,7 @@
   </div>
 
   {#if infoOpen && hasInfo}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: infoOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={() => transitionsRunning += 1} on:outroend={() => transitionsRunning -= 1}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: infoOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={panelOutroStarted} on:outroend={() => transitionsRunning -= 1}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <div class="info-box">
         <span class="info-copy" style="color: {tokens.text}">{infoText}</span>
@@ -907,7 +1012,7 @@
   {/if}
 
   {#if chatOpen && showChat}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={() => transitionsRunning += 1} on:outroend={() => transitionsRunning -= 1}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={panelOutroStarted} on:outroend={() => transitionsRunning -= 1}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <ChatPanel
         {tokens}
@@ -1162,17 +1267,39 @@
   }
 
   .agent-header {
-    /* The lock sits after the prompt, so the row has to make room for it. */
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* The whole row is the button, so the folded header is one big target. */
+  .agent-toggle {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex: 1;
+    min-width: 0;
     min-height: 56px;
-    flex-shrink: 0;
-    padding: 0 16px;
+    padding-block: 0;
+    padding-inline: 16px 12px;
+    margin: 0;
     box-sizing: border-box;
+    background: transparent;
+    border: none;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* Inset, so a host that clips the panel cannot cut the ring off. */
+  .agent-toggle:focus-visible {
+    outline-width: 2px;
+    outline-style: solid;
+    outline-offset: -2px;
   }
 
   .agent-prompt {
+    flex: 1;
+    min-width: 0;
     font-size: calc(14em / 16);
     font-weight: 500;
     white-space: nowrap;
@@ -1180,9 +1307,47 @@
     text-overflow: ellipsis;
   }
 
+  .agent-caret {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    transition: transform 160ms ease-out, background 150ms ease-out;
+  }
+
+  .agent-caret.flipped {
+    transform: rotate(180deg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .agent-toggle:hover .agent-caret {
+      background: var(--hover-bg);
+    }
+  }
+
+  .agent-toggle:active .agent-caret {
+    background: var(--pressed-bg);
+  }
+
+  .agent-close {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-inline-end: 12px;
+  }
+
+  /* A docked widget stacks upward (see .fixed .surface), and the hairline has
+     to stay against the header it divides from. */
+  .default-player.fixed .agent-body {
+    flex-direction: column-reverse;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .chat-caret,
-    .chat-button {
+    .chat-button,
+    .agent-caret {
       transition: none;
     }
   }

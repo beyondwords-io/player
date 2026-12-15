@@ -915,6 +915,190 @@ test("default player falls back to audio when the project's agent is off", async
   expect(await widget("widget-agent-off"), "agent widget, agent off").toEqual({ bar: true, agentOnly: false, chat: false });
 });
 
+// The agent on its own folds down to its header, like a chat window floating
+// over the page. Folding never ends a call: the call keeps its strip, so the
+// reader can still see the mic is on, mute it, or hang up.
+test("default player agent fold behaviour", async ({ page }) => {
+  await stubAuthService(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("http://localhost:8000");
+  await waitForStylesToLoad(page);
+
+  await page.evaluate(() => {
+    window.__elevenLabsClientStub = {
+      Conversation: {
+        startSession: async (config) => {
+          if (!config.textOnly) { setTimeout(() => config.onStatusChange?.({ status: "connected" }), 20); }
+          return { sendUserMessage: () => {}, sendUserActivity: () => {}, setMicMuted: () => {}, endSession: async () => {} };
+        },
+      },
+    };
+  });
+
+  // The agent-only embed, in the page or in a publisher's floating container.
+  const mount = async (props = {}, { floating = false, animate = false } = {}) => {
+    await page.evaluate(async ([props, floating, animate]) => {
+      BeyondWords.Player.destroyAll();
+      document.querySelector("#floating")?.remove();
+      window.disableAnimation = !animate;
+      window.scrollTo(0, 0);
+
+      let target = ".beyondwords-player";
+      if (floating) {
+        const wrapper = document.createElement("div");
+        wrapper.id = "floating";
+        wrapper.style.cssText = "position: fixed; right: 16px; bottom: 16px; width: 400px; z-index: 999";
+        target = document.createElement("div");
+        // The harness page spaces out .beyondwords-player, which the target becomes.
+        target.style.cssText = "margin: 0; max-width: none";
+        wrapper.appendChild(target);
+        document.body.appendChild(wrapper);
+      }
+
+      const player = new BeyondWords.Player({ target, ...props.initial });
+      Object.assign(player, {
+        playerStyle: "default",
+        agentId: "agent_test",
+        embedMode: "agent",
+        content: [{ title: "An article", audio: [{ id: 1, url: "http://example.com/a.mp3", contentType: "audio/mpeg", duration: 60 }] }],
+        ...props.later,
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }, [props, floating, animate]);
+  };
+
+  const fold = async (selector = ".default-player") => await page.evaluate((selector) => {
+    const root = document.querySelector(selector);
+    const toggle = root.querySelector(".agent-toggle");
+
+    return {
+      expanded: toggle.getAttribute("aria-expanded"),
+      prop: BeyondWords.Player.instances()[0].agentMinimized,
+      caret: root.querySelector(".agent-caret").classList.contains("flipped") ? "up" : "down",
+      panel: !!root.querySelector(".composer input"),
+      strip: root.querySelector(".strip")?.textContent.replace(/\s+/g, " ").trim() || null,
+    };
+  }, selector);
+
+  const toggle = async () => {
+    await page.locator(".default-player .agent-toggle").click();
+    await page.waitForTimeout(100);
+  };
+
+  // In the page, the header folds the panel and brings it back, and the
+  // caret points the way the panel will go.
+  await mount();
+  expect(await fold(), "open").toEqual({ expanded: "true", prop: false, caret: "up", panel: true, strip: null });
+  expect(await page.locator(".default-player .agent-toggle").getAttribute("aria-label"), "the prompt is its name").toEqual(null);
+  expect(await page.locator(".default-player .agent-toggle").textContent()).toContain("Ask about this article");
+
+  await toggle();
+  expect(await fold(), "folded").toEqual({ expanded: "false", prop: true, caret: "down", panel: false, strip: null });
+
+  await toggle();
+  expect(await fold(), "open again").toEqual({ expanded: "true", prop: false, caret: "up", panel: true, strip: null });
+
+  // An embed can start it folded, and assigning the prop folds it either way.
+  await mount({ initial: { agentMinimized: true } });
+  expect(await fold(), "starts folded").toMatchObject({ expanded: "false", prop: true, panel: false });
+
+  await page.evaluate(() => { BeyondWords.Player.instances()[0].agentMinimized = false; });
+  await page.waitForTimeout(100);
+  expect(await fold(), "unfolded by the embed").toMatchObject({ expanded: "true", panel: true });
+
+  // Floating at the bottom of the window, the panel grows upward and folding
+  // drops it to the bottom edge, so the caret is the other way round.
+  await mount({}, { floating: true });
+  expect(await fold(), "floating, open").toMatchObject({ expanded: "true", caret: "down" });
+
+  await toggle();
+  expect(await fold(), "floating, folded").toMatchObject({ expanded: "false", caret: "up" });
+  const header = await page.locator(".default-player .agent-header").boundingBox();
+  expect(Math.round(header.y + header.height), "it sits on its container's bottom edge").toEqual(800 - 16);
+
+  // Escape folds it, and focus goes to the header that brings it back rather
+  // than vanishing with the composer.
+  await mount();
+  await page.locator(".default-player .composer input").click();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(100);
+  expect(await fold(), "Escape").toMatchObject({ expanded: "false", panel: false });
+  expect(await page.evaluate(() => document.activeElement?.classList.contains("agent-toggle")), "focus on the header").toEqual(true);
+
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  expect(await fold(), "Enter brings it back").toMatchObject({ expanded: "true", panel: true });
+
+  // A call outlives folding: the strip stays, and works.
+  await mount();
+  await page.locator(".default-player .voice").click();
+  await page.waitForFunction(() => document.querySelector(".default-player .strip")?.textContent?.includes("Listening"), null, { timeout: 3000 });
+
+  await toggle();
+  expect(await fold(), "folded mid-call").toEqual({ expanded: "false", prop: true, caret: "down", panel: false, strip: "Listening… Mute End" });
+
+  await page.locator(".default-player .strip .mic").click();
+  await page.waitForTimeout(100);
+  expect((await fold()).strip, "muted from the folded strip").toEqual("Muted Unmute End");
+
+  await page.locator(".default-player .strip .pill", { hasText: "End" }).click();
+  await page.waitForTimeout(300);
+  expect(await fold(), "hung up from the folded strip").toEqual({ expanded: "false", prop: true, caret: "down", panel: false, strip: null });
+
+  // Folding the panel slides it shut, as unfolding slides it open: the style
+  // reset must not catch it on the way out. The bar's chat panel too.
+  const closesSliding = async (trigger, selector) => await page.evaluate(async ([trigger, selector]) => {
+    document.querySelector(trigger).click();
+    const seen = [];
+    for (let frame = 0; frame < 6; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const panel = document.querySelector(selector);
+      if (panel) { seen.push(panel.classList.contains("animating") && getComputedStyle(panel).animationName !== "none"); }
+    }
+    return seen.length > 0 && seen.every(Boolean);
+  }, [trigger, selector]);
+
+  await mount({}, { animate: true });
+  expect(await closesSliding(".default-player .agent-toggle", ".default-player .agent-body"), "the agent panel").toEqual(true);
+
+  await mount({ later: { embedMode: "audio-agent" } }, { animate: true });
+  await page.locator(".default-player .chat-button").click();
+  await page.waitForTimeout(400);
+  expect(await closesSliding(".default-player .chat-button", ".default-player .chat-unfold"), "the bar's chat panel").toEqual(true);
+
+  // The docked widget showing the agent folds with its header kept at the
+  // bottom, beside the hairline, and has the widget's close button.
+  await mount({ later: { embedMode: "audio", widgetStyle: "default", widgetPosition: "auto", widgetEmbedMode: "agent" } });
+  await page.evaluate(() => Object.assign(BeyondWords.Player.instances()[0], { playbackState: "playing", currentTime: 10, duration: 60 }));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator(".default-player.fixed .agent-header")).toHaveCount(1);
+
+  const docked = async () => await page.evaluate(() => {
+    const widget = document.querySelector(".default-player.fixed");
+    const header = widget.querySelector(".agent-header").getBoundingClientRect();
+    const hairline = widget.querySelector(".agent-body .hairline")?.getBoundingClientRect();
+
+    return {
+      caret: widget.querySelector(".agent-caret").classList.contains("flipped") ? "up" : "down",
+      headerBottom: Math.round(header.bottom),
+      hairlineOnHeader: hairline ? Math.round(hairline.bottom) === Math.round(header.top) : null,
+      close: widget.querySelector(".agent-close button")?.getAttribute("aria-label") || null,
+    };
+  });
+
+  expect(await docked(), "docked, open").toEqual({ caret: "down", headerBottom: 800 - 16, hairlineOnHeader: true, close: "Close widget" });
+
+  await page.locator(".default-player.fixed .agent-toggle").click();
+  await page.waitForTimeout(100);
+  expect(await docked(), "docked, folded").toEqual({ caret: "up", headerBottom: 800 - 16, hairlineOnHeader: null, close: "Close widget" });
+
+  await page.locator(".default-player.fixed .agent-close button").click();
+  await page.waitForTimeout(400);
+  expect(await page.locator(".default-player.fixed").count(), "closed").toEqual(0);
+  expect(await page.evaluate(() => BeyondWords.Player.instances()[0].widgetStyle)).toEqual("closed-by-user");
+});
+
 // How many distinct values a property takes over ~1s: 1 means it is not moving.
 const moves = async (page, selector, property) => await page.evaluate(async ([selector, property]) => {
   const element = document.querySelector(selector);

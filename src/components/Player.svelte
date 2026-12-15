@@ -140,6 +140,12 @@
   // has to serve the agent and offer it in the widget. embedMode "agent" in
   // the embed asks for the same, since it has nothing to play anyway.
   export let showAgentWithoutContent = false;
+
+  // The agent on its own (above) folds down to its header, and the reader can
+  // fold and unfold it. Set it to start folded, for an agent that floats over
+  // the page; read or assign it to follow or change what the reader sees. A
+  // call carries on while it is folded.
+  export let agentMinimized = false;
   // Undefined means "follow the project". Assign light/dark/auto to override
   // it at runtime; assign null/undefined to restore the project preference.
   export let theme = undefined;
@@ -608,6 +614,7 @@
   {#key playerLanguage}
     <DefaultInterface
       bind:this={boundInterface}
+      bind:agentMinimized
       {onEvent}
       {agentClient}
       embedMode={agentOnlyWithoutContent ? "agent" : activeEmbedMode}
@@ -713,6 +720,7 @@
     {#key playerLanguage}
       <DefaultInterface
         bind:this={widgetInterface}
+        bind:agentMinimized
         {onEvent}
         {agentClient}
         embedMode={effectiveWidgetEmbedMode}
