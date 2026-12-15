@@ -38,7 +38,10 @@
   // holds the strip draws the line above it.
   export let callOnly = false;
 
-  let input = "";
+  // The reader's unsent question. Bound by the player, so it survives the
+  // panel closing or folding away and coming back.
+  export let input = "";
+  let inputElement: HTMLInputElement | undefined;
   let threadElement: HTMLDivElement | undefined;
   let shortcutsOpen = false;
 
@@ -177,6 +180,14 @@
     micCompact = reach > end + 0.5 || statusCut;
   };
 
+  const handlePanelKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !shortcutsOpen) { return; }
+
+    event.stopPropagation();
+    shortcutsOpen = false;
+    inputElement?.focus();
+  };
+
   const handleKeydown = (event: KeyboardEvent): void => {
     agentClient.sendUserActivity();
 
@@ -199,7 +210,9 @@
 
 </script>
 
-<div class="chat-panel">
+<!-- Escape on a shortcut closes the list, as it does from the input, instead
+     of reaching the player, which would close or fold the whole panel. -->
+<div class="chat-panel" role="none" on:keydown={handlePanelKeydown}>
   {#if !callOnly}
     <ChatShortcuts empty={true} open={thread.length === 0 && shortcuts.length > 0 && (locked || textAvailable)} questions={shortcuts} {tokens} onSelect={send} />
     <ChatThread {thread} {announced} {ctaText} {ctaUrl} {tokens} bind:threadElement />
@@ -295,6 +308,7 @@
 
         <input
           bind:value={input}
+          bind:this={inputElement}
           class="input"
           style="color: {tokens.text}; --placeholder-color: {tokens.placeholder}; outline-color: {tokens.text}"
           placeholder={placeholder}

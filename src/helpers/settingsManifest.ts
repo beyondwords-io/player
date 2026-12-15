@@ -150,7 +150,7 @@ const settingsManifest = [
   { key: "showAgentWithoutContent", group: "Agent", control: "select", options: bool, default: false, refetch: true, appliesTo: "default",
     needs: "a page with no BeyondWords content, and a project whose agent is on and offered in the widget" },
   { key: "agentMinimized", group: "Agent", control: "select", options: bool, default: false, appliesTo: "default",
-    needs: "the agent shown on its own: embedMode agent, or showAgentWithoutContent on a page with no content" },
+    needs: "the agent shown on its own: embedMode or widgetEmbedMode agent, or showAgentWithoutContent on a page with no content" },
   { key: "agentId", group: "Agent", control: "text", default: undefined, cleared: null, api: "conversational_agent.elevenlabs_agent_id", appliesTo: "default",
     needs: "a public ElevenLabs agent id for the live agent connection" },
   { key: "agentSessionConfig", group: "Agent", readOnly: true, default: {}, api: "conversational_agent" },

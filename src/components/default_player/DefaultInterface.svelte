@@ -114,6 +114,8 @@
   let element;
   let agentToggle;
   let agentBody;
+  // The reader's unsent question, kept while a chat panel is closed or folded.
+  let chatDraft = "";
   let anchoredBottom = false;
   let barElement;
   let chatWidthSizer;
@@ -480,9 +482,20 @@
   // folding drops the header to the bottom edge.
   $: caretUp = anchoredBottom ? agentMinimized : !agentMinimized;
 
+  // Measured again whenever the player changes size, which also catches a
+  // floating container the page shows, or fixes in place, after loading.
   const measureAnchor = () => { anchoredBottom = anchoredToBottom(element); };
   $: agentOnly, isFixed, element && tick().then(measureAnchor);
 
+  // The caret only turns once it has found its way round, so a panel that
+  // loads floating does not spin its caret into place.
+  let caretTurns = false;
+
+  // The panels slide in and out with separate transitions because a two-way
+  // one measures the panel once, when it first moves, and a panel changes
+  // height in between (a conversation grows, a call's strip is all that is
+  // left), so it would jump to the old height before sliding.
+  //
   // Svelte stops updating a block once it starts to leave, so class:animating
   // never reaches a closing panel, and the style reset then cancels its slide:
   // it would sit at full height and vanish. Mark it on the way out instead.
@@ -493,21 +506,26 @@
 
   const toggleAgentMinimized = () => { agentMinimized = !agentMinimized; };
 
-  // Folding takes away whatever had focus in the panel, except a call's
-  // strip, so focus goes to the header that brings it back. The embed can
-  // fold it too (agentMinimized), so this follows the prop, not the click.
+  // Whatever had focus in the part of the panel that goes away moves to the
+  // header that brings it back: when the panel folds (a call's strip stays),
+  // and when a call ends while it is folded. The embed can fold it too, so
+  // this follows the state, not the click, and must not scroll the page.
   let wasMinimized = agentMinimized;
-  $: if (agentMinimized !== wasMinimized) {
+  let wasShown = agentBodyShown;
+  $: if (agentMinimized !== wasMinimized || agentBodyShown !== wasShown) {
+    const folding = agentMinimized && !wasMinimized;
+    const bodyGoing = wasShown && !agentBodyShown;
     wasMinimized = agentMinimized;
-    if (agentMinimized) { keepFocusOnFold(); }
+    wasShown = agentBodyShown;
+    if (folding || bodyGoing) { keepFocusOnFold(bodyGoing); }
   }
 
-  const keepFocusOnFold = () => {
+  const keepFocusOnFold = (bodyGoing) => {
     const active = typeof document === "undefined" ? null : document.activeElement;
     if (!agentBody || !active || !agentBody.contains(active)) { return; }
-    if (callLive && active.closest(".strip")) { return; }
+    if (!bodyGoing && active.closest(".strip")) { return; }
 
-    agentToggle?.focus();
+    agentToggle?.focus({ preventScroll: true });
   };
 
   $: playPauseLabel = isPlaying ? translate("pauseAudio") : translate("playAudio");
@@ -706,6 +724,7 @@
 
   onMount(() => {
     const updateWidths = () => {
+      measureAnchor();
       width = element?.clientWidth || width;
       fontScale = (parseFloat(element ? getComputedStyle(element).fontSize : "") || 16) / 16;
 
@@ -735,6 +754,11 @@
 
     measureAnchor();
     window.addEventListener("resize", measureAnchor);
+    // Applied, and drawn without a transition, before the caret may turn.
+    tick().then(() => {
+      element?.getBoundingClientRect();
+      caretTurns = true;
+    });
 
     return () => {
       observer.disconnect();
@@ -797,13 +821,15 @@
         class="chat-unfold"
         class:animating={transitionsRunning > 0}
         style="background: {displayBackground}; border-radius: 0 0 {tokens.radius.bar} {tokens.radius.bar}"
-        transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }}
+        in:slide|local={{ duration: unfoldMs, easing: cubicOut }}
+        out:slide|local={{ duration: collapseMs, easing: cubicOut }}
         on:introstart={transitionStarted}
         on:introend={transitionEnded}
         on:outrostart={panelOutroStarted}
         on:outroend={transitionEnded}
       >
         <ChatPanel
+          bind:input={chatDraft}
           {tokens}
           {agentClient}
           {agentPlaceholder}
@@ -834,7 +860,7 @@
       >
         <Orb size={24} orb={tokens.orb} avatarUrl={tokens.avatarUrl} />
         <span class="agent-prompt" style="color: {tokens.text}">{agentPrompt}</span>
-        <span class="agent-caret" class:flipped={caretUp} style="border-radius: {tokens.radius.control}">
+        <span class="agent-caret" class:flipped={caretUp} class:turns={caretTurns} style="border-radius: {tokens.radius.control}">
           <CaretDown size={16} color={tokens.icon} />
         </span>
       </button>
@@ -866,7 +892,8 @@
         class="chat-unfold agent-body"
         class:animating={transitionsRunning > 0}
         bind:this={agentBody}
-        transition:slide|local={{ duration: agentMinimized ? collapseMs : unfoldMs, easing: cubicOut }}
+        in:slide|local={{ duration: unfoldMs, easing: cubicOut }}
+        out:slide|local={{ duration: collapseMs, easing: cubicOut }}
         on:introstart={transitionStarted}
         on:introend={transitionEnded}
         on:outrostart={panelOutroStarted}
@@ -877,6 +904,7 @@
         <!-- Locked is handled inside the panel: the reader can still ask, and the
              answer is the publisher's offer with their question above it. -->
         <ChatPanel
+          bind:input={chatDraft}
           {tokens}
           {agentClient}
           {agentPlaceholder}
@@ -1004,7 +1032,7 @@
   </div>
 
   {#if infoOpen && hasInfo}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: infoOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} in:slide|local={{ duration: unfoldMs, easing: cubicOut }} out:slide|local={{ duration: collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <div class="info-box">
         <span class="info-copy" style="color: {tokens.text}">{infoText}</span>
@@ -1018,9 +1046,10 @@
   {/if}
 
   {#if chatOpen && showChat}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} in:slide|local={{ duration: unfoldMs, easing: cubicOut }} out:slide|local={{ duration: collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <ChatPanel
+        bind:input={chatDraft}
         {tokens}
         {agentClient}
         {agentPlaceholder}
@@ -1320,6 +1349,10 @@
     flex-shrink: 0;
     width: 28px;
     height: 28px;
+    transition: background 150ms ease-out;
+  }
+
+  .agent-caret.turns {
     transition: transform 160ms ease-out, background 150ms ease-out;
   }
 
@@ -1353,7 +1386,8 @@
   @media (prefers-reduced-motion: reduce) {
     .chat-caret,
     .chat-button,
-    .agent-caret {
+    .agent-caret,
+    .agent-caret.turns {
       transition: none;
     }
   }

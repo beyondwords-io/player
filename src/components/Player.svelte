@@ -141,10 +141,11 @@
   // the embed asks for the same, since it has nothing to play anyway.
   export let showAgentWithoutContent = false;
 
-  // The agent on its own (above) folds down to its header, and the reader can
-  // fold and unfold it. Set it to start folded, for an agent that floats over
-  // the page; read or assign it to follow or change what the reader sees. A
-  // call carries on while it is folded.
+  // The agent shown on its own (above, embedMode "agent", or a widget whose
+  // embed mode is "agent") folds down to its header, and the reader can fold
+  // and unfold it. Set this to start it folded, for an agent that floats over
+  // the page. After that it holds the reader's choice, and assigning it folds
+  // or unfolds the panel. A call carries on while it is folded.
   export let agentMinimized = false;
   // Undefined means "follow the project". Assign light/dark/auto to override
   // it at runtime; assign null/undefined to restore the project preference.
