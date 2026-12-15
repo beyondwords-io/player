@@ -1062,6 +1062,18 @@ test("default player agent fold behaviour", async ({ page }) => {
   await mount({}, { animate: true });
   expect(await closesSliding(".default-player .agent-toggle", ".default-player .agent-body"), "the agent panel").toEqual(true);
 
+  // Changing its mind halfway (fold, then unfold before the slide ends) still
+  // settles: nothing is left marked as animating, out of the style reset.
+  await mount({}, { animate: true });
+  expect(await page.evaluate(async () => {
+    const toggle = document.querySelector(".default-player .agent-toggle");
+    toggle.click();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    toggle.click();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return document.querySelectorAll(".default-player.animating, .default-player .chat-unfold.animating").length;
+  }), "reversed halfway").toEqual(0);
+
   await mount({ later: { embedMode: "audio-agent" } }, { animate: true });
   await page.locator(".default-player .chat-button").click();
   await page.waitForTimeout(400);

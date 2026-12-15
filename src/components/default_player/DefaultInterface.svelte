@@ -137,7 +137,13 @@
   let menuAnchorTop = 0;
   let menuAnchorBottom = 0;
   let leaving = false;
-  let transitionsRunning = 0;
+  // The elements in the middle of a transition. One reversed halfway (folded,
+  // then unfolded before it finished) starts again without ever ending, so a
+  // count would never get back to zero; a set of the elements does.
+  let running = new Set();
+  $: transitionsRunning = running.size;
+  const transitionStarted = (event) => { running.add(event.currentTarget); running = running; };
+  const transitionEnded = (event) => { running.delete(event.currentTarget); running = running; };
   let docked = false;
   let offline = false;
   let hasFinished = false;
@@ -482,7 +488,7 @@
   // it would sit at full height and vanish. Mark it on the way out instead.
   const panelOutroStarted = (event) => {
     event.currentTarget.classList.add("animating");
-    transitionsRunning += 1;
+    transitionStarted(event);
   };
 
   const toggleAgentMinimized = () => { agentMinimized = !agentMinimized; };
@@ -754,10 +760,10 @@
   style="--fixed-margin: {fixedMargin || "16px"}; width: {widthStyle};"
   in:fly|global={{ y: isFixed ? 12 : 0, duration: isFixed ? unfoldMs && 200 : 0, easing: cubicOut }}
   out:fade|global={{ duration: isFixed ? unfoldMs && 150 : 0 }}
-  on:introstart={() => transitionsRunning += 1}
-  on:introend={() => transitionsRunning -= 1}
-  on:outrostart={() => { leaving = true; transitionsRunning += 1; }}
-  on:outroend={() => { leaving = false; transitionsRunning -= 1; }}
+  on:introstart={(event) => { leaving = false; transitionStarted(event); }}
+  on:introend={transitionEnded}
+  on:outrostart={(event) => { leaving = true; transitionStarted(event); }}
+  on:outroend={(event) => { leaving = false; transitionEnded(event); }}
   on:keydown={handleRootKeydown}
   role="none"
 >
@@ -792,10 +798,10 @@
         class:animating={transitionsRunning > 0}
         style="background: {displayBackground}; border-radius: 0 0 {tokens.radius.bar} {tokens.radius.bar}"
         transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }}
-        on:introstart={() => transitionsRunning += 1}
-        on:introend={() => transitionsRunning -= 1}
+        on:introstart={transitionStarted}
+        on:introend={transitionEnded}
         on:outrostart={panelOutroStarted}
-        on:outroend={() => transitionsRunning -= 1}
+        on:outroend={transitionEnded}
       >
         <ChatPanel
           {tokens}
@@ -861,10 +867,10 @@
         class:animating={transitionsRunning > 0}
         bind:this={agentBody}
         transition:slide|local={{ duration: agentMinimized ? collapseMs : unfoldMs, easing: cubicOut }}
-        on:introstart={() => transitionsRunning += 1}
-        on:introend={() => transitionsRunning -= 1}
+        on:introstart={transitionStarted}
+        on:introend={transitionEnded}
         on:outrostart={panelOutroStarted}
-        on:outroend={() => transitionsRunning -= 1}
+        on:outroend={transitionEnded}
       >
         <div class="hairline" style="background: {tokens.divider}"></div>
 
@@ -998,7 +1004,7 @@
   </div>
 
   {#if infoOpen && hasInfo}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: infoOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={panelOutroStarted} on:outroend={() => transitionsRunning -= 1}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: infoOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <div class="info-box">
         <span class="info-copy" style="color: {tokens.text}">{infoText}</span>
@@ -1012,7 +1018,7 @@
   {/if}
 
   {#if chatOpen && showChat}
-    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={() => transitionsRunning += 1} on:introend={() => transitionsRunning -= 1} on:outrostart={panelOutroStarted} on:outroend={() => transitionsRunning -= 1}>
+    <div class="chat-unfold" class:animating={transitionsRunning > 0} transition:slide|local={{ duration: chatOpen ? unfoldMs : collapseMs, easing: cubicOut }} on:introstart={transitionStarted} on:introend={transitionEnded} on:outrostart={panelOutroStarted} on:outroend={transitionEnded}>
       <div class="hairline" style="background: {tokens.divider}"></div>
       <ChatPanel
         {tokens}
