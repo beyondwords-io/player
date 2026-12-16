@@ -226,20 +226,21 @@
   //
   // An agent id can arrive after mount, and so can the project the auth
   // service is asked about, so swapping the live client ends whatever the old
-  // client had open.
+  // client had open. A new authToken swaps it too: it is a different reader,
+  // or the same one with different access.
   //
   // Public, but replaced on every swap: AgentClientChanged fires after each
   // one, and subscribers must resubscribe to the new player.agentClient.
   export let agentClient = new RealAgentClient();
   let pausedForAgentCall = false;
 
-  const syncAgentClient = (id, sessionConfig, authApiUrl, authProvider, projectId) => {
+  const syncAgentClient = (id, sessionConfig, authApiUrl, authProvider, authToken, projectId) => {
     const wantedId = typeof id === "string" && id.trim().length > 0 ? id.trim() : null;
     const currentId = agentClient.agentId?.trim() || null;
     const wantedConfigKey = JSON.stringify(sessionConfig || {});
     const currentConfigKey = agentClient.sessionConfigKey;
-    const wantedAuthKey = JSON.stringify([authApiUrl, authProvider, projectId]);
-    const currentAuthKey = JSON.stringify([agentClient.authClient?.baseUrl, agentClient.authProvider, agentClient.authClient?.projectId]);
+    const wantedAuthKey = JSON.stringify([authApiUrl, authProvider, authToken, projectId]);
+    const currentAuthKey = JSON.stringify([agentClient.authClient?.baseUrl, agentClient.authProvider, agentClient.authToken, agentClient.authClient?.projectId]);
     if (wantedId === currentId && wantedConfigKey === currentConfigKey && wantedAuthKey === currentAuthKey) { return; }
 
     agentClient.endSession();
@@ -247,6 +248,7 @@
       agentId: wantedId || undefined,
       authClient: new AuthApiClient({ authApiUrl, projectId }),
       authProvider,
+      authToken,
       sessionConfig,
       dynamicVariables: agentDynamicVariables,
     });
@@ -509,7 +511,7 @@
 
   // Must stay below emittedFrom: the swap during initialisation emits
   // AgentClientChanged, and the event is invalid until emittedFrom is set.
-  $: syncAgentClient(hasAgent ? agentId : undefined, agentSessionConfig, authApiUrl, authProvider, projectId);
+  $: syncAgentClient(hasAgent ? agentId : undefined, agentSessionConfig, authApiUrl, authProvider, authToken, projectId);
 
   $: currentVideoContent = summary ? contentItem?.summarization?.video : contentItem?.video;
   $: hasVideoContent = (currentVideoContent || []).length > 0;

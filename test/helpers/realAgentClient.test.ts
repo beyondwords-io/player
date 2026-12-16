@@ -171,6 +171,17 @@ describe("realAgentClient", () => {
     vi.unstubAllGlobals();
   });
 
+  it("sends the token the embed supplies, for a provider that takes one", async () => {
+    const withToken = newClient({ authProvider: "dn_media", authToken: "dn_token" });
+    await withToken.client.startSession();
+
+    const withoutToken = newClient({ authProvider: "dn_media", authToken: null });
+    await withoutToken.client.startSession();
+
+    expect(withToken.calls.sessions).toEqual([{ integrationType: "dn_media", sessionToken: "dn_token" }]);
+    expect(withoutToken.calls.sessions, "no token, an anonymous session").toEqual([{ integrationType: undefined, sessionToken: undefined }]);
+  });
+
   it("falls back to an anonymous session when the provider has no token", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ status: 401, text: async () => "" })));
 
