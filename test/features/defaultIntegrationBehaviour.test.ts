@@ -493,6 +493,36 @@ test("inline video elects its widget after it is scrolled out of view", async ({
   await expect(page.locator(".default-player.fixed")).toHaveCount(0);
 });
 
+// Scrolling back and forth past the player can bring the widget back within
+// its 150ms fade-out. Its fly-in then starts without the fade ever ending,
+// and it must not be left marked as leaving, which turns off its clicks.
+test("a widget brought back while it fades out still takes clicks", async ({ page }) => {
+  // Narrow enough that the harness hides its control panel over the corner.
+  await page.setViewportSize({ width: 1000, height: 800 });
+
+  await page.evaluate(async ({ audio }) => {
+    window.disableAnimation = false;
+    const player = new BeyondWords.Player({ target: ".beyondwords-player", playerStyle: "default", widgetStyle: "default", content: [{ title: "Article", audio }] });
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    await wait(400);
+    player.showBottomWidget = true;
+    await wait(600);
+    player.showBottomWidget = false;
+    await wait(50);
+    player.showBottomWidget = true;
+    await wait(800);
+  }, { audio });
+
+  const widget = page.locator(".default-player.fixed");
+  await expect(widget).toHaveCount(1);
+  expect(await widget.evaluate((node) => ({ leaving: node.classList.contains("leaving"), animating: node.classList.contains("animating") })))
+    .toEqual({ leaving: false, animating: false });
+
+  // Playwright refuses a click whose target would not receive it.
+  await widget.locator(".play-pause").click({ trial: true });
+});
+
 test("default bar folds Chat using the rendered label width", async ({ page }) => {
   await page.evaluate((audio) => {
     const target = document.querySelector(".beyondwords-player");
