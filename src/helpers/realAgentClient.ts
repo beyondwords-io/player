@@ -35,7 +35,9 @@ import {
 //
 // When the player has an auth provider, the reader's session token goes with
 // that request, the same way setPropsFromApi sends it to verify, so the auth
-// service can tie the agent session to the reader's access tier.
+// service can tie the agent session to the reader's access tier. A provider
+// whose token the embed supplies gets it as authToken; the player replaces
+// the client when that token changes.
 //
 // SDK -> thread mapping notes:
 // - Text replies stream through onAgentChatResponsePart (start/delta/stop,
@@ -71,6 +73,7 @@ interface RealAgentClientOptions {
   agentId?: string;
   authClient?: AuthApiClient;
   authProvider?: string;
+  authToken?: string | null;
   sessionConfig?: AgentSessionConfig;
   dynamicVariables?: () => Record<string, unknown>;
   loadSdk?: () => Promise<ElevenLabsAgentSdk>;
@@ -82,6 +85,7 @@ class RealAgentClient implements AgentClient {
   agentId: string | undefined;
   authClient: AuthApiClient | undefined;
   authProvider: string | undefined;
+  authToken: string | null | undefined;
   agentSessionConfig: AgentSessionConfig;
   sessionConfigKey: string;
   dynamicVariables: (() => Record<string, unknown>) | undefined;
@@ -107,10 +111,11 @@ class RealAgentClient implements AgentClient {
   #greetingOverrideSent = false;
   #greetingOverrideRejected = false;
 
-  constructor({ agentId, authClient, authProvider, sessionConfig, dynamicVariables, loadSdk, silenceTimeoutMs, mutedSilenceTimeoutMs }: RealAgentClientOptions = {}) {
+  constructor({ agentId, authClient, authProvider, authToken, sessionConfig, dynamicVariables, loadSdk, silenceTimeoutMs, mutedSilenceTimeoutMs }: RealAgentClientOptions = {}) {
     this.agentId = agentId;
     this.authClient = authClient;
     this.authProvider = authProvider;
+    this.authToken = authToken;
     this.agentSessionConfig = sessionConfig || {};
     this.sessionConfigKey = JSON.stringify(this.agentSessionConfig);
     this.dynamicVariables = dynamicVariables;
@@ -203,7 +208,7 @@ class RealAgentClient implements AgentClient {
     if (!this.authClient)
       throw new Error("no auth client to start an agent session with");
 
-    const userSession = this.authProvider ? await getUserSession(this.authProvider) : null;
+    const userSession = this.authProvider ? await getUserSession(this.authProvider, this.authToken) : null;
     return this.authClient.agentSession({
       mode,
       integrationType: userSession?.authProvider,

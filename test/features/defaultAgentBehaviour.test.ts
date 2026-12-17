@@ -481,6 +481,43 @@ test("default player live agent behaviour", async ({ page }) => {
   expect(answered.thread, "the reply streamed in from response parts").toEqual(["What happened?", "A live answer."]);
   expect(await page.locator(".default-player .citation").getAttribute("href"), "the MCP article became a citation").toEqual("https://publisher.example/a-live-answer");
 
+  // A provider that takes the reader's token from the embed sends it with the
+  // request, as it goes to /verify.
+  await openPanel(page, { embedMode: "audio-agent", agentId: "agent_wired123", authProvider: "dn_media", authToken: "dn_token" });
+  authRequests.length = 0;
+
+  const askWithToken = async (question) => {
+    const input = page.locator(".default-player .composer input").first();
+    await input.click();
+    await input.type(question);
+    await input.press("Enter");
+    await page.waitForTimeout(500);
+  };
+
+  await askWithToken("Who wrote this?");
+
+  expect(authRequests, "the reader's token goes with the request").toEqual([
+    { project_id: null, mode: "text", integration_type: "dn_media", session_token: "dn_token" },
+  ]);
+  expect((await panelState(page)).thread).toEqual(["Who wrote this?", "A live answer."]);
+
+  // A new token is a different reader, or the same one with different access:
+  // the conversation starts over, and the next session carries the new token.
+  await page.evaluate(() => { window.__sdkLog = []; });
+  authRequests.length = 0;
+  await page.evaluate(() => { BeyondWords.Player.instances()[0].authToken = "dn_token_renewed"; });
+  await page.waitForTimeout(300);
+
+  expect(await page.evaluate(() => window.__sdkLog.map((entry) => entry.event)), "the old reader's session was closed").toEqual(["end"]);
+  expect((await panelState(page)).thread, "and their thread went with it").toEqual([]);
+  expect(authRequests, "a new token alone asks auth for nothing").toEqual([]);
+
+  await askWithToken("And when?");
+
+  expect(authRequests, "the next session carries the new token").toEqual([
+    { project_id: null, mode: "text", integration_type: "dn_media", session_token: "dn_token_renewed" },
+  ]);
+
   // A voice call runs on the SDK's status and mode: connecting, listening,
   // talking - and the strip never promises a tap the SDK cannot deliver.
   await openPanel(page, { embedMode: "audio-agent", agentId: "agent_wired123" });
