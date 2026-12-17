@@ -1,10 +1,16 @@
 import anchoredToBottom from "../../src/helpers/anchoredToBottom";
 
 describe("anchoredToBottom", () => {
-  // jsdom has no layout, so each test places the fixed element itself.
-  const place = (node, { top, bottom }) => {
-    node.style.position = "fixed";
+  // jsdom has no layout, so each test places the elements itself.
+  const place = (node, { top, bottom }, { fixed = true } = {}) => {
+    if (fixed) { node.style.position = "fixed"; }
     node.getBoundingClientRect = () => ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => {} });
+  };
+
+  // A floating container that fits around the player, as a publisher's does.
+  const float = (wrapper, player, box) => {
+    place(wrapper, box);
+    place(player, box, { fixed: false });
   };
 
   let wrapper;
@@ -25,23 +31,59 @@ describe("anchoredToBottom", () => {
   });
 
   it("is true inside a container floating at the bottom of the window", () => {
-    place(wrapper, { top: 672, bottom: 884 });
+    float(wrapper, player, { top: 672, bottom: 884 });
     expect(anchoredToBottom(player)).toEqual(true);
   });
 
   it("is false inside a container floating at the top of the window", () => {
-    place(wrapper, { top: 16, bottom: 228 });
+    float(wrapper, player, { top: 16, bottom: 228 });
     expect(anchoredToBottom(player)).toEqual(false);
   });
 
-  it("is false inside a fixed container that fills the window", () => {
-    place(wrapper, { top: 0, bottom: 900 });
-    expect(anchoredToBottom(player)).toEqual(false);
-  });
-
-  it("counts the element itself, like the player's own docked widget", () => {
+  it("counts the element itself", () => {
     place(player, { top: 828, bottom: 884 });
     expect(anchoredToBottom(player)).toEqual(true);
+  });
+
+  it("is false inside a fixed container that holds much more than the player", () => {
+    // An app shell filling the window, and a scrolling area under a fixed
+    // header, which ends at the window's bottom edge.
+    place(player, { top: 100, bottom: 312 }, { fixed: false });
+
+    place(wrapper, { top: 0, bottom: 900 });
+    expect(anchoredToBottom(player), "app shell").toEqual(false);
+
+    place(wrapper, { top: 56, bottom: 900 });
+    expect(anchoredToBottom(player), "under a header").toEqual(false);
+  });
+
+  it("allows a container a little larger than the player, for its padding", () => {
+    place(wrapper, { top: 660, bottom: 884 });
+    place(player, { top: 672, bottom: 872 }, { fixed: false });
+    expect(anchoredToBottom(player)).toEqual(true);
+  });
+
+  // A short window: 400px, the container 16px off the bottom.
+  describe("a panel tall for its window", () => {
+    beforeEach(() => { window.innerHeight = 400; });
+
+    it("is still anchored at the bottom when it runs off the top", () => {
+      float(wrapper, player, { top: -86, bottom: 384 });
+      expect(anchoredToBottom(player), "open, 470px").toEqual(true);
+
+      float(wrapper, player, { top: 328, bottom: 384 });
+      expect(anchoredToBottom(player), "folded, 56px").toEqual(true);
+    });
+
+    it("is still anchored at the bottom when it nearly fills the window", () => {
+      float(wrapper, player, { top: 9, bottom: 384 });
+      expect(anchoredToBottom(player)).toEqual(true);
+    });
+
+    it("is not, when it is held at the top and runs off the bottom", () => {
+      float(wrapper, player, { top: 16, bottom: 486 });
+      expect(anchoredToBottom(player)).toEqual(false);
+    });
   });
 
   it("goes by the nearest fixed ancestor", () => {
@@ -49,7 +91,7 @@ describe("anchoredToBottom", () => {
     document.body.appendChild(shell);
     shell.appendChild(wrapper);
     place(shell, { top: 0, bottom: 900 });
-    place(wrapper, { top: 672, bottom: 884 });
+    float(wrapper, player, { top: 672, bottom: 884 });
 
     expect(anchoredToBottom(player)).toEqual(true);
     shell.remove();

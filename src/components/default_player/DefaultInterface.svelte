@@ -482,9 +482,10 @@
   // folding drops the header to the bottom edge.
   $: caretUp = anchoredBottom ? agentMinimized : !agentMinimized;
 
-  // Measured again whenever the player changes size, which also catches a
-  // floating container the page shows, or fixes in place, after loading.
-  const measureAnchor = () => { anchoredBottom = anchoredToBottom(element); };
+  // The docked widget is anchored at the bottom by its own styles. A page's
+  // floating container is measured, and again whenever the player changes
+  // size, which also catches one the page shows, or fixes, after loading.
+  const measureAnchor = () => { anchoredBottom = isFixed || anchoredToBottom(element); };
   $: agentOnly, isFixed, element && tick().then(measureAnchor);
 
   // The caret only turns once it has found its way round, so a panel that

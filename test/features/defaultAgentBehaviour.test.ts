@@ -1159,6 +1159,16 @@ test("default player agent fold edge cases behaviour", async ({ page }) => {
   await page.waitForTimeout(200);
   expect((await foldState(page)).caret, "shown after loading, open").toEqual("down");
 
+  // A floating panel taller than its window runs off the top. It is still
+  // anchored at the bottom, and folding it does not turn the caret around.
+  await page.setViewportSize({ width: 1280, height: 150 });
+  await mountAgentOnly(page, { later: { shortcuts: ["What's new?", "Catch me up", "Surprise me"] } }, { floating: true });
+  expect(await page.evaluate(() => document.querySelector("#floating").getBoundingClientRect().top < 0), "it overflows").toEqual(true);
+  expect((await foldState(page)).caret, "taller than the window, open").toEqual("down");
+  await toggleFold(page);
+  expect((await foldState(page)).caret, "and folded").toEqual("up");
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   // A panel that loads floating does not spin its caret into place.
   const turns = await page.evaluate(async () => {
     BeyondWords.Player.destroyAll();
