@@ -345,7 +345,7 @@ class RealAgentClient implements AgentClient {
 
     return {
       ...(session.connection_type === "webrtc"
-        ? { connectionType: "webrtc", conversationToken: session.conversation_token }
+        ? { connectionType: "webrtc", conversationToken: session.conversation_token, livekitUrl: session.livekit_url }
         : { connectionType: "websocket", signedUrl: session.signed_url }),
       ...(textOnly ? { textOnly: true } : {}),
       ...(Object.keys(overrides).length ? { overrides } : {}),
