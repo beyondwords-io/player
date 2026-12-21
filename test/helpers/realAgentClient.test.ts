@@ -50,7 +50,7 @@ const fakeAuthClient = (calls = { modes: [], sessions: [] }) => ({
     const n = calls.modes.length;
 
     return mode === "voice"
-      ? { connection_type: "webrtc", conversation_token: `token_${n}`, expires_at: 1790597571 }
+      ? { connection_type: "webrtc", conversation_token: `token_${n}`, livekit_url: "wss://livekit.rtc.eu.residency.elevenlabs.io", expires_at: 1790597571 }
       : { connection_type: "websocket", signed_url: `wss://api.elevenlabs.io/v1/convai/conversation?conversation_signature=sig_${n}`, expires_at: 1790597571 };
   },
 });
@@ -122,13 +122,13 @@ describe("realAgentClient", () => {
     expect(calls.conversations[0].sent).toEqual(["What happened?"]);
   });
 
-  it("opens a voice call with the WebRTC token from the auth service", async () => {
+  it("opens a voice call with the WebRTC token and server from the auth service", async () => {
     const { client, calls } = newClient();
 
     await client.startSession();
 
     expect(calls.modes).toEqual(["voice"]);
-    expect(calls.configs[0]).toMatchObject({ connectionType: "webrtc", conversationToken: "token_1" });
+    expect(calls.configs[0]).toMatchObject({ connectionType: "webrtc", conversationToken: "token_1", livekitUrl: "wss://livekit.rtc.eu.residency.elevenlabs.io" });
     expect(calls.configs[0].signedUrl).toBeUndefined();
     expect(calls.configs[0].textOnly).toBeUndefined();
   });

@@ -8,6 +8,7 @@ type AgentSessionMode = "text" | "voice";
 type AgentSession = {
   connection_type: "webrtc";
   conversation_token: string;
+  livekit_url?: string;
   expires_at: number;
 } | {
   connection_type: "websocket";
