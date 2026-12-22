@@ -163,12 +163,8 @@ class RootController {
     console.warn(`BeyondWords.Player: ${description}`);
   }
 
-  handlePressedPlay({ emittedFrom, widgetSegment, widgetIsCurrent }) {
-    if (emittedFrom === "segment-widget" && !widgetIsCurrent) {
-      this.#playFromSegment(widgetSegment);
-    } else {
-      this.player.playbackState = "playing";
-    }
+  handlePressedPlay() {
+    this.player.playbackState = "playing";
   }
 
   handlePressedPause() {
@@ -349,7 +345,6 @@ class RootController {
     if (this.#isContent()) {
       this.player.currentSegment = { ...segment, contentIndex, segmentIndex, segmentElement };
     } else if (!this.segmentPlayed) {
-      this.player.segmentContainers?.reset();
       this.player.currentSegment = null;
     }
   }

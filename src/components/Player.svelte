@@ -11,13 +11,11 @@
   import GoogleAnalytics from "./GoogleAnalytics.svelte";
   import SetDaxListenerId from "./SetDaxListenerId.svelte";
   import StyleReset from "./StyleReset.svelte";
-  import SegmentContainers from "../helpers/segmentContainers";
   import SegmentClickables from "../helpers/segmentClickables";
   import SegmentHighlights from "../helpers/segmentHighlights";
   import identifiersEvent from "../helpers/identifiersEvent";
   import newEvent from "../helpers/newEvent";
   import RealAgentClient from "../helpers/realAgentClient";
-  import sectionEnabled from "../helpers/sectionEnabled";
   import { findByQuery }  from "../helpers/resolveTarget";
   import { knownPlayerStyle } from "../helpers/playerStyles";
   import { isDigitalAdExchange} from "../helpers/vastUrlParams";
@@ -97,8 +95,6 @@
   export let logoIconEnabled = true;
   export let highlightSections = "all";
   export let clickableSections = "all";
-  export let segmentWidgetSections = "body";
-  export let segmentWidgetPosition = "7-oclock";
   export let currentSegment = undefined;
   export let hoveredSegment = undefined;
   export let loadedMedia = undefined;
@@ -221,8 +217,6 @@
   export let companionAdvert = undefined;
   export let isNewListen = false;
   export let prevPercentage = 0;
-  export let segmentWidgets = [];
-  export let segmentContainers = new SegmentContainers(arr => segmentWidgets = arr);
   export let segmentClickables = new SegmentClickables();
   export let segmentHighlights = new SegmentHighlights();
   export const onEvent = e => controller.processEvent({ emittedFrom, ...e });
@@ -531,20 +525,6 @@
 
   $: projectId, contentId, playlistId, sourceId, sourceUrl, playlist, previewToken, authToken, accessTierRevision, onEvent(identifiersEvent());
 
-  $: lastHovered = hoveredSegment || lastHovered;
-  $: currentSegment, currentAllowedInWidget && resetHovered();
-
-  const resetHovered = () => lastHovered = hoveredSegment;
-
-  $: currentAllowedInWidget = sectionEnabled("current", currentSegment, segmentWidgetSections);
-  $: hoveredAllowedInWidget = sectionEnabled("hovered", lastHovered, segmentWidgetSections);
-
-  $: widgetSegment = (hoveredAllowedInWidget && lastHovered) || (currentAllowedInWidget && currentSegment);
-
-  $: widgetIsCurrent = widgetSegment?.marker === currentSegment?.marker;
-  $: showRealTimeInWidget = widgetIsCurrent || activeAdvert || activeIntroOrOutro;
-
-  $: segmentContainers.update(widgetSegment, segmentWidgetSections, segmentWidgetPosition, playerStyle);
   $: segmentClickables.update(hoveredSegment, clickableSections);
 
   // In-article highlighting is part of the default style's colour contract, so
@@ -565,7 +545,6 @@
     unsubscribeAgentAllowance();
     agentAllowance.destroy();
     agentClient.endSession();
-    segmentContainers.reset();
     segmentClickables.reset();
     segmentHighlights.reset("current");
     segmentHighlights.reset("hovered");
@@ -826,35 +805,6 @@
     {/key}
   </ExternalWidget>
 {/if}
-
-{#each segmentWidgets as root (root)}
-  <ExternalWidget {root}>
-    {#key playerLanguage}
-      <UserInterface
-        onEvent={e => onEvent({...e, emittedFrom: "segment-widget", widgetSegment, widgetIsCurrent })}
-        playerStyle="small"
-        fixedWidth={0}
-        logoIconEnabled={false}
-        {content}
-        {contentIndex}
-        {summary}
-        {duration}
-        currentTime={showRealTimeInWidget ? currentTime : widgetSegment.startTime}
-        playbackState={showRealTimeInWidget ? playbackState : "paused"}
-        {activeAdvert}
-        {activeIntroOrOutro}
-        {persistentAdvert}
-        {companionAdvert}
-        {analyticsId}
-        {textColor}
-        {backgroundColor}
-        {iconColor}
-        {videoTextColor}
-        {videoBackgroundColor}
-        {videoIconColor} />
-    {/key}
-  </ExternalWidget>
-{/each}
 
 {#if controlPanel}
   <ExternalWidget root={controlPanel}>

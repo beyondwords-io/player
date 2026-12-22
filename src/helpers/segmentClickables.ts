@@ -2,7 +2,7 @@ import OwnershipMediator from "./ownershipMediator";
 import SegmentIdGenerator from "./segmentIdGenerator";
 import sectionEnabled from "./sectionEnabled";
 
-const clickableClasses = ["beyondwords-clickable", "bwp"]; // Also set by SegmentContainers.
+const clickableClasses = ["beyondwords-clickable", "bwp"];
 
 // This class only adds/removes a className to show 'cursor: pointer' when hovering.
 // An event is always emitted when you click on a segment and RootController
@@ -61,4 +61,3 @@ const safelyRemoveClasses = (element, classes) => {
 };
 
 export default SegmentClickables;
-export { safelyRemoveClasses };
