@@ -317,7 +317,6 @@ const setProps = (player, data) => {
   set(player, "wordHighlightColor", themeColors.wordHighlightColor);
   set(player, "highlightSections", settings.segment_highlights_enabled ? "all" : "none");
   set(player, "clickableSections", settings.segment_playback_enabled ? "all" : "none");
-  set(player, "segmentWidgetSections", "none");
   set(player, "analyticsConsent", analyticsConsent(settings));
   set(player, "analyticsCustomUrl", settings.analytics_custom_url);
   set(player, "analyticsTag", settings.analytics_tag);

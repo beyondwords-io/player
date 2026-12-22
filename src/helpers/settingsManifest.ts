@@ -194,9 +194,6 @@ const settingsManifest = [
   { key: "wordHighlightColor", group: "Highlighting", control: "text", default: undefined, cleared: null, api: "word_highlight_color", advanced: true, needs: "legacy players; use the palette editors for the default player" },
   { key: "highlightSections", group: "Highlighting", control: "select", options: sections, default: "all", api: "segment_highlights_enabled", needs: "segments in the page" },
   { key: "clickableSections", group: "Highlighting", control: "select", options: sections, default: "all", api: "segment_playback_enabled", needs: "segments in the page" },
-  { key: "segmentWidgetSections", group: "Highlighting", control: "select", options: sections, default: "body", advanced: true },
-  { key: "segmentWidgetPosition", group: "Highlighting", control: "select", default: "7-oclock", advanced: true,
-    options: Array.from({ length: 12 }, (_unused, index) => `${index + 1}-oclock`) },
 
   { key: "infoText", group: "Attribution", control: "text", default: undefined, cleared: null, api: "info_text", appliesTo: "default" },
   { key: "disclosureText", group: "Attribution", control: "text", default: undefined, cleared: null, api: "disclosure_text", appliesTo: "default" },

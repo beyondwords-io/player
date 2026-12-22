@@ -206,8 +206,7 @@ If you want to override the highlight color of segments, you can use the followi
 ```
 
 Note that you do not need to use the `.bwp.bwp.bwp...` selector in this case
-because that is only needed for the player user interface and for the segment
-widget.
+because that is only needed for the player user interface.
 
 ## Direct API calls
 
