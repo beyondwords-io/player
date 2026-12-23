@@ -12,8 +12,8 @@ class SegmentIdGenerator {
     if (!segment?.segmentElement) { return null; }
     if (segment.marker) { return segment.marker; }
 
-    const exists = this.uniqueIds.has(segment.segmentElement);
-    if (!exists) { this.uniqueIds.set(segment.segmentElement, this.#randomId()); }
+    const exists = this.randomIds.has(segment.segmentElement);
+    if (!exists) { this.randomIds.set(segment.segmentElement, this.#randomId()); }
 
     return this.randomIds.get(segment.segmentElement);
   }
